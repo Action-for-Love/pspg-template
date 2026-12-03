@@ -54,7 +54,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 #editor.no-rail main.doc { max-width: none; }
 #landing-msg:empty { display: none; }
 .landing-msg .notice { margin: 0 0 24px; }
-.landing-guide { max-width: 1160px; margin: 0 auto; padding: 8px 24px 96px; }
+.landing-guide { max-width: 1160px; margin: 0 auto; padding: 8px 24px 64px; }
 .landing-guide h2 { font-family: var(--serif); font-size: 28px; letter-spacing: .05em; margin: 0; }
 .landing-guide .lead { margin-top: 10px; }
 
@@ -113,6 +113,9 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .entry .act { margin-top: auto; display: flex; flex-direction: column; gap: 10px; }
 .entry input, .entry select { width: 100%; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); font-size: 16px; }
 .landing-msg { max-width: 1160px; margin: 0 auto 60px; padding-inline: 24px; }
+.entries.two { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 860px; }
+.landing-foot { max-width: 1160px; margin: 0 auto; padding: 18px 24px 40px; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; justify-content: flex-end; font-size: 13.5px; color: var(--faint); }
+.landing-foot .linkbtn { font-size: 13.5px; color: var(--muted); }
 select { appearance: none; padding-right: 38px !important; background: var(--paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23575d63' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 14px center; cursor: pointer; }
 
 /* ---------- 填寫頁 ---------- */
@@ -404,7 +407,8 @@ code.tok { font-size: 12px; color: var(--muted); margin-right: 6px; }
   .hero svg.axes { display: none; }
   .hero .in.has-fig { display: block; }
   .hero .fig5 { display: none; }
-  .entries { grid-template-columns: minmax(0, 1fr); margin-top: -70px; padding-inline: 16px; }
+  .entries, .entries.two { grid-template-columns: minmax(0, 1fr); margin-top: -70px; padding-inline: 16px; }
+  .landing-foot { justify-content: flex-start; padding-inline: 16px; }
   .layout { grid-template-columns: minmax(0, 1fr); padding-block: 0 80px; padding-inline: 16px; gap: 20px; }
   .rail { position: sticky; top: 0; z-index: 20; margin-inline: -16px; padding: 8px 16px; background: rgba(247, 247, 247, .96); backdrop-filter: blur(6px); border-bottom: 1px solid var(--line); }
   .rail .grp { display: none; }
@@ -547,7 +551,7 @@ const STAGES = [
     ],
     refs: ['照會確認之評估要點，依安寧緩和學會共通建議；照會之啟動流程與聯絡窗口，由各醫院依院內流程訂定。'], fills: ['3A'] },
   { n: 4, name: '意願確認與治療決策',
-    steps: '意思能力評估 →〔有意思能力〕§15確認、臨床意思表示與AD不一致之處理／〔意識昏迷或無法清楚表達意願〕HCA依AD代理表達 → 限時嘗試之決策',
+    steps: '意思能力確認 →〔有意思能力〕§15確認、臨床意思表示與AD不一致之處理／〔意識昏迷或無法清楚表達意願〕HCA依AD代理表達 → 限時嘗試之決策',
     pos: '確認意願是為了實現病人的決定，而非重新審查。限時嘗試則使是否繼續治療有明確之評估時點與停損點。',
     groups: [
       { h: '（一）病人有意思能力', items: [
@@ -601,14 +605,14 @@ const OVERVIEW = [
   ['一', '病情與ACP、AD之告知', '病情告知→告知得經ACP為預立醫療決定→嚴重疾病溝通（SIC）', '把握診斷之溝通契機，讓病人知道自己有權預先規劃', '§4、§5、§8、§9'],
   ['二', '積極治療與及早共同照護', '積極治療→嚴重度／預後評估→徵得同意後啟動緩和共同照護→積極治療與緩和醫療並行', '依各疾病之指標客觀判定進展，及早啟動緩和共同照護，不待末期', '—（臨床建議）'],
   ['三', '臨床條件確診與照會確認', '主治醫師徵詢意願並啟動程序→二位相關專科醫師確診→緩和醫療團隊至少二次照會確認→病歷記載', '§14 II之法定程序：二位相關專科醫師確診臨床條件，緩和醫療團隊確認病人之AD及其內容', '§14 I、II；細則§10–14、§15；§17'],
-  ['四', '意願確認與治療決策', '意思能力評估→有意思能力：§15確認、臨床意思表示與AD不一致之處理／意識昏迷或無法清楚表達意願：HCA依AD代理表達→限時嘗試之決策', '尊重病人之AD；以SDM整合選項與病人之價值觀', '§3第五款、§4 I、II、§8、§10、§12 III、IV、§14 I、§15；細則§6、§7、§8；預立醫療決定書格式'],
+  ['四', '意願確認與治療決策', '意思能力確認→有意思能力：§15確認、臨床意思表示與AD不一致之處理／意識昏迷或無法清楚表達意願：HCA依AD代理表達→限時嘗試之決策', '尊重病人之AD；以SDM整合選項與病人之價值觀', '§3第五款、§4 I、II、§8、§10、§12 III、IV、§14 I、§15；細則§6、§7、§8；預立醫療決定書格式'],
   ['五', '執行、緩和醫療與善終照護', '依AD終止、撤除或不施行→持續緩和醫療→病歷記載→全人照護', '依AD執行，並持續緩和醫療與全人照護', '§16、§7、§17、§14 V、§3第七款'],
   ['※', '各階段通用', '醫療機構或醫師無法執行AD時：告知→建議轉診→提供協助', '得不施行，惟AD不因此失效', '§14 III、IV；細則§16']
 ];
 const RECORDS = [
   ['臨床條件確診', '二位相關專科醫師之姓名、專科別、確診日期；所符合之款別與依據之檢查', '§14 II；細則§10–14'],
   ['緩和醫療團隊照會確認', '照會日期（至少二次）、團隊成員、確認之AD內容', '§14 II；細則§15'],
-  ['意願確認', '意思能力評估方式與結果★；§15確認之對象、日期與確認之內容範圍；或HCA身分證明與代理表達內容★', '§15；§10 V（★）'],
+  ['意願確認', '意思能力確認方式與結果★；§15確認之對象、日期與確認之內容範圍；或HCA身分證明與代理表達內容★', '§15；§10 V（★）'],
   ['意思表示與AD之關係', '病人臨床書面明示之意思表示（如有）及其與AD之一致性處理', '§12 III、IV；細則§8'],
   ['執行', '終止、撤除或不施行之項目、時間、執行醫師；限時嘗試之約定與屆期評估★', '§14 I'],
   ['緩和醫療★', '持續提供之緩和醫療及其他適當處置；無法提供時之轉診建議與協助', '§16（★建議記載）'],
@@ -745,13 +749,13 @@ const FILLS = {
   '2B': { stage: 2, label: '啟動緩和共同照護之時機與指標', hospLabel: '接受照會後之緩和共同照護內容與分工', hospNote: '本格寫各疾病共通之做法；因疾病不同而需調整者，於內文補充。' }, // 台灣安寧緩和醫學學會為受照會方，題目不同（1151013）
   '3A': { stage: 3, label: '操作型確診指標及所需檢查', refLabel: '本專科轉介或會同確診之專科與流程' },
   '3B': { stage: 3, label: '照會確認之作業流程', only: 'hospice' }, // 受照會方；僅台灣安寧緩和醫學學會（1151012）
-  '4A': { stage: 4, label: '本專科意思能力之評估方式' },
+  '4A': { stage: 4, label: '本專科意思能力之確認方式' },
   '4B': { stage: 4, label: '臨床書面或口頭意思表示與AD不一致時之處理流程' },
   '4C': { stage: 4, label: '限時嘗試之適用情況與討論過程', note: '限時嘗試不預設期間，而是依病人狀況，與病人共同約定嘗試的目標、評估指標與重新評估的時點。本格請寫本專科在這個過程中的做法。' }, // 依王英偉前署長意見調整（1151016）
   '5A': { stage: 5, label: '本專科常見執行情境之處置、協作分工與緩和醫療之專科調整' }
 };
 // 引導問題（孫教授1151009意見七-4，採A＋B：僅供參考，不列入手冊）
-const GQ = {"1A": ["本專科病人在病程中哪些時點（如確診、分期改變、首次住院）適合告知？", "由誰告知、在什麼場合（門診、住院、個案管理）？", "如何轉介或安排預立醫療照護諮商？"], "2A": ["本會各疾病共通之積極治療原則為何？", "共通之重新評估治療目標之時點為何？"], "2B": ["本會各疾病共通之啟動緩和共同照護原則為何？", "由誰提出、如何徵得病人同意？"], "3A": ["本會各疾病共通之確診作業流程為何？", "判定有疑義時，如何會同其他專科？"], "4A": ["本專科病人常見哪些影響意思能力之因素（如意識波動、認知障礙、溝通障礙）？", "採用何種評估方式或工具，由誰評估？", "如何依最大協助原則協助病人表達（如溝通輔具、選擇評估時機）？"], "4B": ["本專科常見病人改變意思之情境為何？", "依表4-1處理時，由誰確認、如何記載？", "需協助病人以書面變更預立醫療決定時，流程為何？"], "4C": ["本專科哪些情況適合提出限時嘗試？由誰、在什麼時機向病人提出？", "如何依病人的照護目標（goal of care），與病人及其醫療委任代理人、家屬共同約定嘗試的目標、評估指標與重新評估的時點？", "重新評估時，如何與病人及其醫療委任代理人、家屬檢視進展、討論是否繼續？", "未達預期目標時，如何與病人及其醫療委任代理人、家屬討論停止，並轉銜為以緩和醫療為主之照護？"], "5A": ["本專科常見之執行情境為何（如加護病房撤除呼吸器、終止人工營養及流體餵養）？", "執行時團隊如何分工（主治醫師、緩和醫療團隊、護理、社工）？如何與病人之關係人進行家庭會議？", "本專科病人之症狀控制與舒適照護，需做哪些調整（如終止人工營養及流體餵養後之口腔照護與症狀控制）？", "病人於長期照護機構或居家時，如何與醫院銜接及轉介？"]};
+const GQ = {"1A": ["本專科病人在病程中哪些時點（如確診、分期改變、首次住院）適合告知？", "由誰告知、在什麼場合（門診、住院、個案管理）？", "如何轉介或安排預立醫療照護諮商？"], "2A": ["本會各疾病共通之積極治療原則為何？", "共通之重新評估治療目標之時點為何？"], "2B": ["本會各疾病共通之啟動緩和共同照護原則為何？", "由誰提出、如何徵得病人同意？"], "3A": ["本會各疾病共通之確診作業流程為何？", "判定有疑義時，如何會同其他專科？"], "4A": ["本專科病人常見哪些影響意思能力之因素（如意識波動、認知障礙、溝通障礙）？", "採用何種確認方式或工具，由誰確認？", "如何依最大協助原則協助病人表達（如溝通輔具、選擇確認時機）？"], "4B": ["本專科常見病人改變意思之情境為何？", "依表4-1處理時，由誰確認、如何記載？", "需協助病人以書面變更預立醫療決定時，流程為何？"], "4C": ["本專科哪些情況適合提出限時嘗試？由誰、在什麼時機向病人提出？", "如何依病人的照護目標（goal of care），與病人及其醫療委任代理人、家屬共同約定嘗試的目標、評估指標與重新評估的時點？", "重新評估時，如何與病人及其醫療委任代理人、家屬檢視進展、討論是否繼續？", "未達預期目標時，如何與病人及其醫療委任代理人、家屬討論停止，並轉銜為以緩和醫療為主之照護？"], "5A": ["本專科常見之執行情境為何（如加護病房撤除呼吸器、終止人工營養及流體餵養）？", "執行時團隊如何分工（主治醫師、緩和醫療團隊、護理、社工）？如何與病人之關係人進行家庭會議？", "本專科病人之症狀控制與舒適照護，需做哪些調整（如終止人工營養及流體餵養後之口腔照護與症狀控制）？", "病人於長期照護機構或居家時，如何與醫院銜接及轉介？"]};
 const GQ_SOLO = { '2A': ['本專科主要疾病之標準治療路徑為何？', '在什麼情況下需要重新評估治療目標（如療效不佳、併發症反覆）？', '重新評估時，如何與病人討論治療之效益與負擔？'], '2B': ['本專科以哪些客觀指標判斷病程進展（如分期、功能量表、住院次數，或SPICT等辨識工具）？', '達到什麼程度時，主治醫師應提出緩和共同照護評估？', '由誰提出、如何徵得病人同意？'], '3A': ['本會可擔任確診之各款（見上表），各以哪些臨床表現與檢查判定？', '需要哪些檢查或評估工具，結果如何記載？', '判定有疑義時，如何會同其他專科？', '判定所依據之文獻、既有指引或評估量表為何？'] };
 const GQ_2B_HOSP = ['接獲照會後，由誰、於多久內完成初次評估？', '共同照護期間，與原團隊如何分工（如症狀處理、溝通照護目標、協助預立醫療照護諮商）？', '非癌症疾病（如末期腎臟病、失智症）之共同照護，有哪些需要調整之處？', '何時轉介安寧病房、居家安寧，或結束共同照護？'];
 const GQ_3B = ['接獲照會後，由誰、於多久內完成評估？', '二次照會之內容為何？', '如何確認病人之預立醫療決定及其內容，並記載於病歷？', '緩和醫療團隊之組成為何？'];
@@ -1026,7 +1030,7 @@ async function adminEntry() {
     const { au, auth } = await fb();
     await new Promise(res => { const off = au.onAuthStateChanged(auth, () => { off(); res(); }); });
     if (auth.currentUser) await renderAdmin();
-    else setStatus('請按「總覽與檢閱」卡片中的「以 Google 帳號登入」');
+    else setStatus('請按頁面最下方「以 Google 帳號登入總覽與檢閱」');
   } catch (e) { setStatus('無法檢查登入狀態：' + errText(e)); }
 }
 async function deleteDraft(token) {
@@ -1228,7 +1232,6 @@ function approvalProblems() {
   const prof = profile(socOf(state.socId)), out = [];
   const miss = progressItems().filter(x => !x[1]).length;
   if (miss) out.push(`尚有 ${miss} 格未填寫`);
-  if ([1, 2, 3, 4, 5].some(n => prof.roles[n] === 'tbd')) out.push('本會於各階段之角色仍有「待確認」');
   if (prof.diag.some(x => x.st === 'gray')) out.push('可擔任確診之款別與疾病仍有「待確認」');
   if (!(state.data.meta.team || '').trim()) out.push('「研發小組」名單尚未填寫');
   if (!(state.data.meta.approval || '').trim()) out.push('「核定會議與日期」尚未填寫');
@@ -1548,10 +1551,6 @@ function heroFigSVG() {
   });
   return `<svg class="fig5" viewBox="0 0 400 ${y(4) + 34}" role="img" aria-label="五階段示意圖" font-family="Noto Sans TC, PingFang TC, sans-serif">${g}</svg>`;
 }
-function rolesTable(prof) {
-  return `<div class="tbl-wrap"><table class="t"><tr><th></th>${STAGES.map(s => `<th>${ZH[s.n - 1]}　${esc(s.name)}</th>`).join('')}</tr>
-    <tr><td>本會角色</td>${[1, 2, 3, 4, 5].map(n => `<td><span class="pill ${prof.roles[n]}">${ROLE_LABEL[prof.roles[n]]}</span></td>`).join('')}</tr></table></div>`;
-}
 function diagTable(prof) {
   if (!prof.diag.length) return '<p class="lead">本會於階段三之預設角色為轉介，請於階段三之填寫格填寫轉介或會同確診之專科與流程。</p>';
   return `<div class="tbl-wrap"><table class="t"><tr><th>款別／疾病</th><th>確診資格依據</th><th>本會</th></tr>
@@ -1626,13 +1625,6 @@ function caseHTML(k, i) {
     <div class="hint">${CASE_HINT}</div>
     <textarea id="f-${k}" data-k="x.${k}.b" aria-label="${n}內容">${esc(c.b)}</textarea>
     <div class="stg"><span>本案例涉及之階段：</span>${[1, 2, 3, 4, 5].map(n => `<label><input type="checkbox" data-k="x.${k}.st" data-stage="${n}"${(c.st || '').includes(String(n)) ? ' checked' : ''}>${ZH[n - 1]}</label>`).join('')}<small>（手冊各階段末註記「參見案例」）</small></div>
-    <div class="lf"><div class="lf-h">法律事實（供審查之用，不列入手冊）</div>
-      ${sel(k, 'lc', '臨床條件', ['未達臨床條件', '第一款　末期病人', '第二款　不可逆轉之昏迷狀況', '第三款　永久植物人狀態', '第四款　極重度失智', '第五款　公告疾病', '不確定'])}
-      ${sel(k, 'lad', '預立醫療決定', ['無', '有'])}
-      ${sel(k, 'lhca', '醫療委任代理人', ['無', '有一人', '有二人以上'])}
-      ${sel(k, 'lcap', '病人當時之意思能力', ['有意思能力', '意識昏迷或無法清楚表達意願', '不確定'])}
-      <label class="lf-w"><span>相關各格所勾選之選項</span><input type="text" data-k="x.${k}.lopt" value="${esc(c.lopt || '')}" placeholder="例：末期病人－維持生命治療勾選選項二（限時嘗試三個月）；人工營養及流體餵養勾選選項一"></label>
-    </div>
     <label class="deid"><input type="checkbox" data-k="x.${k}.d"${c.d === 'y' ? ' checked' : ''}>本案例已去識別化（未勾選者不列入手冊）</label>
     <div class="res"><span>本案套用本指引：</span>${radio('ok', '可順利處理')}${radio('hard', '仍有困難')}<small>（本項與下方回饋供修訂指引之用，不列入手冊）</small></div>
     <div class="fb"><label for="fb-${k}">對本指引之回饋（不列入手冊）：如有困境，卡在哪裡、為什麼；依本指引處理與過去作法有何不同；本案例顯示指引不足或需細化之處</label><textarea id="fb-${k}" data-k="x.${k}.fb">${esc(c.fb)}</textarea></div>
@@ -1740,7 +1732,7 @@ function renderLanding() {
       ${heroFigSVG()}
     </div>
   </section>
-  <div class="entries">
+  <div class="entries${state.fbr ? '' : ' two'}">
     ${fbWelcomeHTML()}
     <section class="entry">
       <div class="who">研發小組</div>
@@ -1757,19 +1749,14 @@ function renderLanding() {
       <p>不需邀請碼，內容只存在這台電腦之瀏覽器，不與他人共享，適合先熟悉介面。</p>
       <div class="act"><select id="soc-pick" aria-label="選擇學會"><option value="">選擇學會</option>${SOCIETIES.map(s => `<option value="${s.id}">${esc(s.name)}</option>`).join('')}</select><button class="btn block" type="button" id="btn-local">開始試填</button><button class="linkbtn" type="button" id="btn-import-home">或匯入先前匯出之草稿檔</button></div>
     </section>
-    <section class="entry">
-      <div class="who">基金會／核心團隊</div>
-      <h2>總覽與檢閱</h2>
-      <p>基金會管理者可查看各學會進度、建立邀請碼並核定審查意見；核心團隊審查委員可閱讀受指派學會之草案並書寫審查意見。</p>
-      <div class="act"><button class="btn grad block" type="button" id="btn-admin">${signedIn ? '進入總覽' : '以 Google 帳號登入'}</button></div>
-    </section>
   </div>
   <div class="landing-msg"><p class="notice" id="landing-msg"></p></div>
   <section class="landing-guide">
     <h2>本模板之使用</h2>
     <p class="lead">逐階段往下填寫，完成後於「手冊預覽」檢視成品，並以「列印／存成 PDF」產出手冊。</p>
     ${TILES}
-  </section>`;
+  </section>
+  <footer class="landing-foot"><span>基金會／核心團隊</span><button class="linkbtn" type="button" id="btn-admin">${signedIn ? '進入總覽與檢閱' : '以 Google 帳號登入總覽與檢閱'}</button></footer>`;
   showPane('landing');
   $('#form-code').addEventListener('submit', e => {
     e.preventDefault();
@@ -1831,19 +1818,16 @@ function renderEditor() {
       <div class="field"><label for="m-approval">核定會議與日期（本會核定後填寫，例如：第○屆第○次理監事會議，民國○年○月○日）</label><input type="text" id="m-approval" data-k="meta.approval" value="${esc(d.meta.approval || '')}"></div>
     </div>
     <hr>
-    <h3>本會於各階段之角色</h3>
-    ${rolesTable(prof)}
     <h3>本會於階段三可擔任確診之款別與疾病</h3>
     ${diagTable(prof)}
     ${soc.note ? `<p class="refline">${esc(soc.note)}</p>` : ''}
-    <p class="notice">階段三可擔任確診之款別與疾病，為本模板依病主法施行細則§10–13及第五款公告之預設；本會於各階段之角色，亦由本模板預設。標示「待確認」者，將於確認後更新。</p>
+    <p class="notice">階段三可擔任確診之款別與疾病，為本模板依病主法施行細則§10–13及第五款公告之預設。標示「待確認」者，將於確認後更新。</p>
     <div id="dz-list">${dzListHTML(prof)}</div>
   </section>`;
 
   const stages = STAGES.map(s => `<section class="chapter" id="sec-s${s.n}">
     <div class="chapter-no"><span class="t stage">階段${ZH[s.n - 1]}</span></div>
     <h2>${esc(s.name)}</h2>
-    ${prof.roles[s.n] === 'tbd' ? '' : `<span class="role pill ${prof.roles[s.n]}">本會角色：${ROLE_LABEL[prof.roles[s.n]]}</span>`}
     <p class="lead">${esc(s.pos)}</p>
     <hr>
     <div class="flow">${s.steps.split('→').map(x => `<span>${esc(x.trim())}</span>`).join('<i>→</i>')}</div>
@@ -1990,8 +1974,8 @@ function overviewSVG(prof) {
   const xs = [110, 245, 380, 515, 650];
   const names = [['病情與ACP、AD', '之告知'], ['積極治療與', '及早共同照護'], ['臨床條件確診', '與照會確認'], ['意願確認', '與治療決策'], ['執行、緩和醫療', '與善終照護']];
   const tx = ['診斷', '積極治療與病程進展', '治療調整', '照護目標轉換'];
-  let s = `<svg viewBox="0 0 740 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="五階段總覽" font-family="Times New Roman, BiauKai, 標楷體, serif">`;
-  s += `<rect x="450" y="10" width="280" height="210" fill="#6b4c9a" opacity=".07"/><text x="590" y="26" font-size="10" text-anchor="middle" fill="#6b4c9a">兩軸交會：治療決策與病人意願之整合</text>`;
+  let s = `<svg viewBox="0 0 740 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="五階段總覽" font-family="Times New Roman, BiauKai, 標楷體, serif">`;
+  s += `<rect x="450" y="10" width="280" height="188" fill="#6b4c9a" opacity=".07"/><text x="590" y="26" font-size="10" text-anchor="middle" fill="#6b4c9a">兩軸交會：治療決策與病人意願之整合</text>`;
   s += `<text x="10" y="56" font-size="11" fill="#555b66">治療軸</text><text x="10" y="70" font-size="8.5" fill="#777">（專科診療）</text>`;
   s += `<line x1="80" y1="60" x2="715" y2="60" stroke="#9aa1ab" stroke-width="2"/><polygon points="715,55 726,60 715,65" fill="#9aa1ab"/>`;
   tx.forEach((t, i) => { s += `<text x="${xs[i]}" y="84" font-size="9.5" fill="#555b66" text-anchor="middle">${t}</text><line x1="${xs[i]}" y1="90" x2="${xs[i]}" y2="126" stroke="#c4c9d0" stroke-dasharray="3,3"/>`; });
@@ -2000,13 +1984,9 @@ function overviewSVG(prof) {
   xs.forEach((x, i) => {
     s += `<circle cx="${x}" cy="142" r="15" fill="#2b4c7e" stroke="#fff" stroke-width="2"/><text x="${x}" y="147" font-size="12" fill="#fff" text-anchor="middle">${ZH[i]}</text>`;
     s += `<text x="${x}" y="176" font-size="9.5" fill="#1a1a1a" text-anchor="middle">${names[i][0]}</text><text x="${x}" y="189" font-size="9.5" fill="#1a1a1a" text-anchor="middle">${names[i][1]}</text>`;
-    const r = prof.roles[i + 1], solid = r === 'lead' || r === 'co';
-    s += `<rect x="${x - 6}" y="200" width="12" height="12" fill="${solid ? '#2b4c7e' : '#fff'}" stroke="#2b4c7e" ${r === 'tbd' ? 'stroke-dasharray="2,2"' : ''}/>`;
-    s += `<text x="${x}" y="226" font-size="9" fill="#555b66" text-anchor="middle">${ROLE_LABEL[r]}</text>`;
   });
-  s += `<text x="10" y="210" font-size="9.5" fill="#2b4c7e">本會角色</text>`;
-  s += `<rect x="${xs[1] - 20}" y="246" width="${730 - xs[1] + 20}" height="6" fill="#4a8c6a" opacity=".6"/><text x="${xs[1] - 20}" y="268" font-size="9.5" fill="#2f6b4d">緩和醫療自階段二起與積極治療並行，持續至善終照護</text>`;
-  s += `<text x="10" y="292" font-size="8.5" fill="#777">本會角色：實心＝主責或協同；空心＝轉介；虛線＝待確認</text></svg>`;
+  s += `<rect x="${xs[1] - 20}" y="206" width="${730 - xs[1] + 20}" height="6" fill="#4a8c6a" opacity=".6"/><text x="${xs[1] - 20}" y="228" font-size="9.5" fill="#2f6b4d">緩和醫療自階段二起與積極治療並行，持續至善終照護</text>`;
+  s += `</svg>`;
   return s;
 }
 function recBlock(k, prof) {
@@ -2049,23 +2029,19 @@ function renderHandbook() {
   </section>`;
 
   const printed = caseKeys().filter(casePrinted);
-  const seeCases = n => { const xs = printed.map((k, i) => (d.x[k].st || '').includes(String(n)) ? '案例' + zh(i + 1) : '').filter(Boolean); return xs.length ? `<div class="ref">參見七、案例：${xs.join('、')}</div>` : ''; };
+  const seeCases = n => { const xs = printed.map((k, i) => (d.x[k].st || '').includes(String(n)) ? '案例' + zh(i + 1) : '').filter(Boolean); return xs.length ? `<div class="ref">參見六、案例：${xs.join('、')}</div>` : ''; };
   const stageBlocks = STAGES.map(s => `<h3>階段${ZH[s.n - 1]}｜${esc(s.name)}</h3><div class="steps">步驟：${esc(s.steps)}</div><div class="pos">${esc(s.pos)}</div><div class="bh">共通基準</div>${groupsHTML(s.groups, false)}${hcBlockHTML(s.n, false)}${s.refs.map(r => `<div class="ref">${esc(r)}</div>`).join('')}${handbookStage(s, prof)}${seeCases(s.n)}`).join('');
   const commonBlock = `<div class="keep"><h3>${esc(COMMON.name)}</h3><div class="pos">${esc(COMMON.pos)}</div><div class="bh">共通基準</div><ul>${COMMON.items.map(([t, k, sx]) => `<li>${esc(t)}${tag(k, sx)}</li>`).join('')}</ul>${COMMON.refs.map(r => `<div class="ref">${esc(r)}</div>`).join('')}</div>`;
-  const stagesSheet = `<section class="sheet"><h2>五、各階段之共通基準與本專科內容</h2>${stageBlocks}${commonBlock}</section>`;
+  const stagesSheet = `<section class="sheet"><h2>四、各階段之共通基準與本專科內容</h2>${stageBlocks}${commonBlock}</section>`;
 
   const sumRows = summaryRows(prof);
   const summarySheet = `<section class="sheet">
-    <h2 style="margin-top:0">三、本會於各階段之角色</h2>
-    <table><tr><th></th>${STAGES.map(s => `<th>${ZH[s.n - 1]}　${esc(s.name)}</th>`).join('')}</tr>
-    <tr><td>本會角色</td>${[1, 2, 3, 4, 5].map(n => `<td>${ROLE_LABEL[prof.roles[n]]}</td>`).join('')}</tr></table>
-    ${prof.diag.length ? `<p class="note">本會於階段三可擔任確診之款別與疾病：${prof.diag.map(x => esc(x.label)).join('、')}。</p>` : '<p class="note">本會於階段三轉介相關專科確診。</p>'}
-    <h2>四、本會建議一覽</h2>
-    <p class="muted">本會於各階段之建議一覽，由各填寫格之第一句自動彙整；階段二、三依疾病分列。共通基準不重列，各條之說明見五、各階段。</p>
+    <h2 style="margin-top:0">三、本會建議一覽</h2>
+    <p class="muted">本會於各階段之建議一覽，由各填寫格之第一句自動彙整；階段二、三依疾病分列。共通基準不重列，各條之說明見四、各階段。</p>
     ${sumRows ? `<table><tr><th style="width:9%">編號</th><th style="width:7%">階段</th><th style="width:24%">疾病</th><th>本會建議</th></tr>${sumRows}</table>` : '<p class="empty">（尚未填寫）</p>'}
   </section>`;
   const rec = `<section class="sheet">
-    <h2>六、病歷記載檢核</h2>
+    <h2>五、病歷記載檢核</h2>
     <p class="muted">依§14執行預立醫療決定者，不負刑事與行政責任；因此所生之損害，除有故意或重大過失，且違反病人預立醫療決定者外，不負賠償責任（§14 V）。病歷記載是證明已依§14執行的主要依據。§17規定確診、照會、意願確認等事項應詳細記載，相關文件連同病歷保存。本表將其拆為八項，供醫師執行後自查與院內檢核；未標★者為§17所定事項，標★者為本指引建議記載。</p>
     <table><tr><th style="width:5%">＃</th><th style="width:20%">事項</th><th>應記載內容</th><th style="width:18%">法源</th><th style="width:6%">☐</th></tr>
     ${RECORDS.map((r, i) => `<tr><td>${i + 1}</td><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td><td>☐</td></tr>`).join('')}</table>
@@ -2073,11 +2049,11 @@ function renderHandbook() {
 
   const filled = printed;
   const caseSheet = `<section class="sheet">
-    <h2>七、案例</h2>
+    <h2>六、案例</h2>
     ${filled.length ? `<p class="muted">以下為本會具代表性之案例，含臨床上較感困擾之情境，說明套用本指引之處理。案例均已去識別化。</p>
     ${filled.map((k, i) => { const c = d.x[k]; return `<div class="case-b"><h3>案例${zh(i + 1)}｜${esc((c.t || '').trim() || '（未命名）')}</h3>${(c.b || '').split(/\n+/).filter(x => x.trim()).map(x => `<p>${esc(x)}</p>`).join('') || '<p class="empty">（尚未填寫內容）</p>'}</div>`; }).join('')}`
     : '<p class="empty">（尚未提供案例）</p>'}
-    <h2>八、參考文獻</h2>
+    <h2>七、參考文獻</h2>
     ${d.refs.some(r => (r || '').trim()) ? `<ol>${d.refs.filter(r => (r || '').trim()).map(r => `<li>${esc(r)}</li>`).join('')}</ol>` : '<p class="empty">（無）</p>'}
   </section>`;
 
