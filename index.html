@@ -347,6 +347,25 @@ table.t.fbt tr.g td { background: #fbf6f5; font-weight: 700; color: var(--coral-
 .refs-list .r span { width: 2em; text-align: right; color: var(--muted); flex: none; }
 .refs-list input { flex: 1; min-width: 0; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); padding: 9px 12px; }
 .refs-act { padding: 0 22px 18px; }
+/* 引用（1151203）：填寫格「插入引用」、本格引用、手冊上標 */
+.fill .cites { padding: 0 22px 12px; font-size: 14px; line-height: 1.7; color: var(--muted); }
+.fill .cites:empty { display: none; }
+.fill .cites .h { font-weight: 600; }
+.fill .cites .bad { color: var(--coral-ink); }
+.first.cite-h { margin-top: 0; }
+#citepop { position: absolute; z-index: 60; width: min(560px, calc(100vw - 32px)); max-height: 60vh; overflow: auto; background: var(--paper); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,.16); padding: 12px 12px 8px; font-size: 15px; }
+#citepop .ch { font-size: 13.5px; color: var(--muted); margin: 0 4px 8px; line-height: 1.6; }
+#citepop .ci { display: flex; gap: 10px; width: 100%; text-align: left; border: 0; background: none; padding: 7px 8px; border-radius: 8px; cursor: pointer; align-items: baseline; }
+#citepop .ci:hover, #citepop .ci:focus { background: var(--coral-soft); outline: none; }
+#citepop .ci b { flex: none; font-weight: 600; }
+#citepop .ci span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); }
+#citepop .nr { display: flex; gap: 8px; margin-top: 8px; border-top: 1px dashed var(--line); padding-top: 10px; }
+#citepop .nr input { flex: 1; min-width: 0; border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; background: var(--paper); }
+#citepop .cl { text-align: right; margin-top: 4px; }
+body.ro .citebtn { display: none; }
+.sheet sup.cite { font-size: .68em; line-height: 0; vertical-align: super; margin-left: 1px; }
+.sheet .cite-miss { color: #b3261e; }
+@media print { #citepop { display: none !important; } }
 .prog { display: inline-block; width: 70px; height: 7px; background: var(--soft); border-radius: 999px; overflow: hidden; vertical-align: middle; }
 .prog i { display: block; height: 100%; background: var(--grad); }
 code.tok { font-size: 12px; color: var(--muted); margin-right: 6px; }
@@ -771,7 +790,7 @@ function codeOf(k) { return stageFills(+k[0]).length > 1 ? k[0] + '-' + k[1] : k
 function dzCode(f) { return codeOf({ a: '2A', b: '2B', c: '3A' }[f]); }
 function firstSentence(t) {
   const s = (t || '').trim(); if (!s) return '';
-  const m = s.match(/^[^。！？\n]*[。！？]?/);
+  const m = s.match(/^[^。！？\n]*[。！？]?(?:〔[\d,，、\s]+〕)*/); // 句號後緊接之引用標記一併納入（1151203）
   return (m ? m[0] : s).trim();
 }
 
@@ -873,7 +892,7 @@ let unsub = null;
 const pending = new Map();      // 欄位路徑 → 計時器（尚未上傳之本機修改）
 const remoteWaiting = new Set(); // 正在編輯時收到他人更新之欄位
 async function openCloud(token, asAdmin) {
-  setStatus('連線中…');
+  setStatus('連線中…'); REF_DIRTY.clear();
   try {
     const { fs, db } = await fb();
     const ref = fs.doc(db, 'drafts', token);
@@ -922,8 +941,9 @@ function applyRemote(d) {
   applyRemoteDz(nd);
   if (stChanged) { renderEditor(); return; }
   renderAllComments();
-  if (!pending.has('refs') && !(document.activeElement && document.activeElement.id && document.activeElement.id.startsWith('ref-'))) {
-    if (JSON.stringify(nd.refs) !== JSON.stringify(state.data.refs)) { state.data.refs = nd.refs; renderRefs(); }
+  if (!refFocused()) {
+    const mr = refMerge(nd.refs);
+    if (JSON.stringify(mr) !== JSON.stringify(state.data.refs)) { state.data.refs = mr; renderRefs(); }
   }
   updateProgress();
 }
@@ -960,6 +980,7 @@ function flushCloud(path) {
   pushCloud(path, val, pending.get(path));
 }
 async function pushCloud(path, value, t) {
+  if (path === 'refs') return pushRefs(t);
   try {
     const { fs, db } = await fb();
     const upd = { [path]: value, updatedAt: fs.serverTimestamp(), updatedBy: editorName() };
@@ -1236,6 +1257,7 @@ function approvalProblems() {
   if (!(state.data.meta.team || '').trim()) out.push('「研發小組」名單尚未填寫');
   if (!(state.data.meta.approval || '').trim()) out.push('「核定會議與日期」尚未填寫');
   if ([2, 3, 5].some(n => !hcItems(n).length)) out.push('安寧緩和學會共通建議尚未全部列入（階段二、三、五）');
+  const cm = citeMissing(); if (cm.length) out.push(`內文引用之參考文獻第 ${cm.join('、')} 筆尚無內容`);
   return out;
 }
 async function toggleApproval() {
@@ -1347,8 +1369,10 @@ function dfieldHTML(id, f, extra) {
     <label class="sub-h" for="f-${key}">【${code}】${esc(label)}${desc ? `<small>${esc(desc)}</small>` : ''}</label>
     <div class="gq"><div class="gq-h">以下問題僅供參考，研發小組得自行決定是否採用：</div><ol>${(extra || []).concat(GQ_DZ[f]).map(q => `<li>${esc(q)}</li>`).join('')}</ol></div>
     <div class="first">第一句請寫成完整建議句（例：「本會建議……」），將自動列入手冊之「本會建議一覽」；其後為說明。</div>
+    <div class="first cite-h">本格之建議應有所依據：請按下方「插入引用」標示所依據之文獻、國內外臨床指引或評估量表；尚無文獻依據者，請插入「本會專家共識」。</div>
     <textarea id="f-${key}" data-k="dz.${id}.${f}">${esc(v)}</textarea>
-    <div class="ft"><span class="fm" id="fm-${key}"></span>${cloud ? `<button class="linkbtn" type="button" data-hist="${key}">歷史版本</button>` : ''}<span class="count" id="cnt-${key}">${v.length} 字</span></div>
+    <div class="cites" id="ct-${key}"></div>
+    <div class="ft"><button class="linkbtn citebtn" type="button" data-cite="${key}">插入引用</button><span class="fm" id="fm-${key}"></span>${cloud ? `<button class="linkbtn" type="button" data-hist="${key}">歷史版本</button>` : ''}<span class="count" id="cnt-${key}">${v.length} 字</span></div>
     ${cloud ? `<div class="hist" id="hist-${key}" hidden></div>` : ''}
     ${cm}
   </div>`;
@@ -1379,8 +1403,10 @@ function cfieldHTML(k) {
     <label class="sub-h" for="f-${k}">【${codeOf(k)}】${esc(F.label)}</label>
     <div class="gq"><div class="gq-h">以下問題僅供參考，研發小組得自行決定是否採用：</div><ol>${(GQ[k] || []).map(q => `<li>${esc(q)}</li>`).join('')}</ol></div>
     <div class="first">第一句請寫成完整建議句（例：「本會建議……」），將自動列入手冊之「本會建議一覽」；其後為說明。</div>
+    <div class="first cite-h">本格之建議應有所依據：請按下方「插入引用」標示所依據之文獻、國內外臨床指引或評估量表；尚無文獻依據者，請插入「本會專家共識」。</div>
     <textarea id="f-${k}" data-k="f.${k}">${esc(v)}</textarea>
-    <div class="ft"><span class="fm" id="fm-${k}"></span>${cloud ? `<button class="linkbtn" type="button" data-hist="${k}">歷史版本</button>` : ''}<span class="count" id="cnt-${k}">${v.length} 字</span></div>
+    <div class="cites" id="ct-${k}"></div>
+    <div class="ft"><button class="linkbtn citebtn" type="button" data-cite="${k}">插入引用</button><span class="fm" id="fm-${k}"></span>${cloud ? `<button class="linkbtn" type="button" data-hist="${k}">歷史版本</button>` : ''}<span class="count" id="cnt-${k}">${v.length} 字</span></div>
     ${cloud ? `<div class="hist" id="hist-${k}" hidden></div>` : ''}
     ${cm}
   </div>`;
@@ -1500,7 +1526,7 @@ function progressItems() {
 }
 function drecHTML(id, f, label) {
   const v = dzVal(id, f).trim(), [, lab] = DZ_FIELD[f], code = dzCode(f);
-  return `<div class="rec"><div class="code">【${code}】${esc(label || lab)}</div>${v ? v.split(/\n+/).map(p => `<p>${esc(p)}</p>`).join('') : '<p class="empty">（尚未填寫）</p>'}</div>`;
+  return `<div class="rec"><div class="code">【${code}】${esc(label || lab)}</div>${v ? v.split(/\n+/).map(p => `<p>${citeHTML(p)}</p>`).join('') : '<p class="empty">（尚未填寫）</p>'}</div>`;
 }
 function handbookStage(s, prof) {
   if (s.n !== 2 && s.n !== 3) return s.fills.map(k => recBlock(k, prof)).join('');
@@ -1523,7 +1549,7 @@ function handbookStage(s, prof) {
 }
 function summaryRows(prof) {
   const d = state.data, { cards } = dzEntries(), ref = isRefSoc(), rows = [];
-  const add = (code, st, dz, txt) => { const fs = firstSentence(txt); if (fs) rows.push(`<tr><td>${code}</td><td>${ZH[st - 1]}</td><td>${esc(dz)}</td><td>${esc(fs)}</td></tr>`); };
+  const add = (code, st, dz, txt) => { const fs = firstSentence(txt); if (fs) rows.push(`<tr><td>${code}</td><td>${ZH[st - 1]}</td><td>${esc(dz)}</td><td>${citeHTML(fs)}</td></tr>`); };
   add(codeOf('1A'), 1, '—', d.f['1A']);
   if (isHospice()) add(codeOf('2B'), 2, '—', d.f['2B']);
   else {
@@ -1557,7 +1583,7 @@ function diagTable(prof) {
     ${prof.diag.map(d => `<tr><td>${esc(d.label)}${d.sub ? `<br><span style="color:var(--muted)">${esc(d.sub)}</span>` : ''}</td><td>${esc(d.basis)}</td><td class="st-${d.st}">${ST_LABEL[d.st]}</td></tr>`).join('')}</table></div>`;
 }
 const TILES = `<div class="tiles">
-  <div class="tile"><b><span class="sw coral"></span>填寫各格</b><p>每格有撰寫主題與參考問題，內容與篇幅由研發小組自訂。每格第一句請寫成完整的建議句，手冊的「本會建議一覽」會自動收錄。</p></div>
+  <div class="tile"><b><span class="sw coral"></span>填寫各格</b><p>每格有撰寫主題與參考問題，內容與篇幅由研發小組自訂。每格第一句請寫成完整的建議句，手冊的「本會建議一覽」會自動收錄。所依據之文獻以「插入引用」標示，手冊自動編號。</p></div>
   <div class="tile"><b><span class="sw ink"></span>閱讀共通基準</b><p>各階段的共通基準為各學會共用，不需填寫，點開即可閱讀。</p></div>
   <div class="tile"><b><span class="sw ok"></span>預設內容</b><p>本會可擔任確診的款別與疾病，已依法定資格列出；研發小組只需補列本專科可能進展至末期的疾病（第一款）。</p></div>
   <div class="tile"><b><span class="sw gray"></span>多人共同編輯</b><p>以邀請碼進入時，內容即時存到雲端，同一學會研發小組的成員看到同一份，每格都保留歷史版本。</p></div>
@@ -1605,8 +1631,10 @@ function fillHTML(k, prof) {
     ${note ? `<div class="hint">${esc(note)}</div>` : ''}${ref3}
     <div class="gq"><div class="gq-h">以下問題僅供參考，研發小組得自行決定是否採用：</div><ol>${(hosp2 ? GQ_2B_HOSP : k === '3B' ? GQ_3B : k === '3A' && !prof.diag.length ? GQ_3A_REF : GQ_SOLO[k] || GQ[k] || []).map(q => `<li>${esc(q)}</li>`).join('')}</ol></div>
     <div class="first">第一句請寫成完整建議句（例：「本會建議……」），將自動列入手冊之「本會建議一覽」；其後為說明。</div>
+    ${F.stage === 2 || F.stage === 3 ? '<div class="first cite-h">本格之建議應有所依據：請按下方「插入引用」標示所依據之文獻、國內外臨床指引或評估量表；尚無文獻依據者，請插入「本會專家共識」。</div>' : ''}
     <textarea id="f-${k}" data-k="f.${k}">${esc(v)}</textarea>
-    <div class="ft"><span class="fm" id="fm-${k}"></span>${cloud ? `<button class="linkbtn" type="button" data-hist="${k}">歷史版本</button>` : ''}<span class="count" id="cnt-${k}">${v.length} 字</span></div>
+    <div class="cites" id="ct-${k}"></div>
+    <div class="ft"><button class="linkbtn citebtn" type="button" data-cite="${k}">插入引用</button><span class="fm" id="fm-${k}"></span>${cloud ? `<button class="linkbtn" type="button" data-hist="${k}">歷史版本</button>` : ''}<span class="count" id="cnt-${k}">${v.length} 字</span></div>
     ${cloud ? `<div class="hist" id="hist-${k}" hidden></div>` : ''}
     ${cm}
   </div>`;
@@ -1652,9 +1680,146 @@ function renderCases() {
   ks.forEach(k => { showFm(k); renderComment(k); });
   applyReadOnly();
 }
+// ====================================================================
+// 引用（1151203）：內文以〔n〕標示，n 為「參考文獻」章之登錄序號（固定不變；刪除一筆只清空內容、保留位置）。
+// 手冊依內文首次出現之順序重新編號為上標（Vancouver），參考文獻章依此順序排列，未於內文引用者列於最後。
+// ====================================================================
+const CITE_RUN = /(?:〔\d+(?:\s*[,，、]\s*\d+)*〕)+/g;
+function citeNums(t) {
+  const out = [];
+  (String(t || '').match(CITE_RUN) || []).forEach(run => run.replace(/[〔〕]/g, ',').split(/[,，、]/).forEach(x => { const n = +x.trim(); if (n > 0 && !out.includes(n)) out.push(n); }));
+  return out;
+}
+function refText(n) { return ((state.data.refs || [])[n - 1] || '').trim(); }
+function citeRanges(a) {
+  const s = [...a].sort((x, y) => x - y), out = [];
+  for (let i = 0; i < s.length;) { let j = i; while (j + 1 < s.length && s[j + 1] === s[j] + 1) j++; out.push(j - i >= 2 ? s[i] + '–' + s[j] : s.slice(i, j + 1).join(',')); i = j + 1; }
+  return out.join(',');
+}
+let CITE_MAP = new Map(); // 登錄序號 → 手冊編號（renderHandbook 開頭重置）
+function citeHTML(p) {
+  return esc(p).replace(CITE_RUN, run => {
+    const ns = citeNums(run), ok = ns.filter(refText), bad = ns.filter(n => !refText(n));
+    const nums = ok.map(n => { if (!CITE_MAP.has(n)) CITE_MAP.set(n, CITE_MAP.size + 1); return CITE_MAP.get(n); });
+    return (nums.length ? `<sup class="cite">${citeRanges(nums)}</sup>` : '') + (bad.length ? `<span class="cite-miss">〔文獻${bad.join('、')}待補〕</span>` : '');
+  });
+}
+function citeTexts() {
+  const d = state.data, out = Object.values(d.f || {});
+  Object.values(d.dz || {}).forEach(o => ['a', 'b', 'c'].forEach(f => out.push((o || {})[f] || '')));
+  Object.values(d.x || {}).forEach(c => out.push((c || {}).b || ''));
+  return out;
+}
+function citeMissing() { const m = new Set(); citeTexts().forEach(t => citeNums(t).forEach(n => { if (!refText(n)) m.add(n); })); return [...m].sort((a, b) => a - b); }
+function renderCites(key) {
+  const box = $('#ct-' + key), ta = $('#f-' + key); if (!box || !ta) return;
+  const ns = citeNums(ta.value);
+  const h = ns.length ? `<span class="h">本格引用</span>` + ns.map(n => refText(n) ? `<div>〔${n}〕${esc(refText(n))}</div>` : `<div class="bad">〔${n}〕參考文獻第 ${n} 筆尚無內容：請至「參考文獻」補上，或修正本格之編號</div>`).join('') : '';
+  if (box._h !== h) { box.innerHTML = h; box._h = h; }
+}
+function renderAllCites() { document.querySelectorAll('#main .cites[id^="ct-"]').forEach(b => renderCites(b.id.slice(3))); }
+// 新增文獻時優先使用「空白且內文未引用」之位置，否則接在最後
+const REF_DIRTY = new Set(); // 本機已修改、尚未同步之文獻序位（0 起算）
+function refFreeSlot(arr) {
+  const used = new Set(citeTexts().map(citeNums).flat());
+  for (let i = 0; i < arr.length; i++) if (!(arr[i] || '').trim() && !(state.data.refs[i] || '').trim() && !REF_DIRTY.has(i) && !used.has(i + 1)) return i;
+  return Math.max(arr.length, state.data.refs.length);
+}
+function refFocused() { const a = document.activeElement; return !!(a && a.id && a.id.startsWith('ref-')); }
+function refMerge(remote) { const m = (remote || []).slice(); REF_DIRTY.forEach(i => { while (m.length <= i) m.push(''); m[i] = state.data.refs[i] || ''; }); return m; }
+async function addRef(text) {
+  if (state.mode !== 'cloud') {
+    const i = refFreeSlot(state.data.refs); while (state.data.refs.length <= i) state.data.refs.push('');
+    state.data.refs[i] = text; renderRefs(); saveLocal(); return i + 1;
+  }
+  try {
+    setStatus('儲存中…');
+    const { fs, db } = await fb(), ref = fs.doc(db, 'drafts', state.token);
+    let idx = -1, arr = [];
+    await fs.runTransaction(db, async tx => {
+      const snap = await tx.get(ref); arr = refMerge((snap.data() || {}).refs);
+      idx = refFreeSlot(arr); while (arr.length <= idx) arr.push(''); arr[idx] = text;
+      tx.update(ref, { refs: arr, updatedAt: fs.serverTimestamp(), updatedBy: editorName() });
+    });
+    REF_DIRTY.forEach(i => { if (arr[i] === (state.data.refs[i] || '')) REF_DIRTY.delete(i); });
+    state.data.refs = refMerge(arr); renderRefs();
+    setStatus('已同步至雲端 ' + hhmm());
+    return idx + 1;
+  } catch (e) { setStatus('新增文獻失敗：' + errText(e) + '。請稍後再試'); return 0; }
+}
+// 文獻之雲端寫入：讀取雲端最新清單，只覆寫本機改過之序位，避免多人同時編輯時互相蓋掉
+async function pushRefs(t) {
+  try {
+    const { fs, db } = await fb(), ref = fs.doc(db, 'drafts', state.token);
+    let arr = [];
+    await fs.runTransaction(db, async tx => {
+      const snap = await tx.get(ref); arr = refMerge((snap.data() || {}).refs);
+      tx.update(ref, { refs: arr, updatedAt: fs.serverTimestamp(), updatedBy: editorName() });
+    });
+    REF_DIRTY.forEach(i => { if (arr[i] === (state.data.refs[i] || '')) REF_DIRTY.delete(i); });
+    if (pending.get('refs') === t) pending.delete('refs');
+    const m = refMerge(arr);
+    if (JSON.stringify(m) !== JSON.stringify(state.data.refs)) { state.data.refs = m; if (!refFocused()) renderRefs(); }
+    renderAllCites();
+    setStatus('已同步至雲端 ' + hhmm());
+  } catch (e) {
+    setStatus('儲存失敗：' + errText(e) + '。內容仍在畫面上，請稍後再試或匯出草稿檔');
+  }
+}
+let CITE_T = null; // 插入位置：{ key, at }
+function citePopHTML() {
+  const list = state.data.refs.map((r, i) => [i + 1, (r || '').trim()]).filter(x => x[1]);
+  return `<div class="ch">點選文獻，〔編號〕會插入游標所在位置（請置於句號之前）。文獻內容請至「參考文獻」修改。</div>
+    ${list.length ? list.map(([n, r]) => `<button type="button" class="ci" data-ins="${n}"><b>〔${n}〕</b><span>${esc(r)}</span></button>`).join('') : '<div class="ch">尚未登錄文獻，請於下方新增。</div>'}
+    <button type="button" class="ci" data-ins="cons"><b>（本會專家共識）</b><span>尚無文獻依據時使用</span></button>
+    <div class="nr"><input type="text" id="cite-new" placeholder="新增文獻，採Vancouver格式：作者. 篇名. 期刊. 年;卷(期):頁." aria-label="新增文獻"><button class="btn sm" type="button" data-ins="new">新增並插入</button></div>
+    <div class="cl"><button class="linkbtn" type="button" data-ins="close">關閉</button></div>`;
+}
+function openCitePop(btn) {
+  const key = btn.dataset.cite, ta = $('#f-' + key); if (!ta || readOnly()) return;
+  CITE_T = { key, at: ta._sel != null ? Math.min(ta._sel, ta.value.length) : ta.value.length };
+  let pop = $('#citepop');
+  if (!pop) {
+    pop = document.createElement('div'); pop.id = 'citepop'; pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-label', '插入引用');
+    document.body.appendChild(pop);
+    pop.addEventListener('click', onCitePop);
+    pop.addEventListener('keydown', e => {
+      if (e.key === 'Escape') closeCitePop(true);
+      else if (e.key === 'Enter' && e.target.id === 'cite-new' && !e.isComposing) { e.preventDefault(); onCitePop({ target: pop.querySelector('[data-ins="new"]') }); }
+    });
+  }
+  pop.innerHTML = citePopHTML(); pop.hidden = false; pop._btn = btn;
+  const r = btn.getBoundingClientRect(), w = Math.min(560, innerWidth - 32);
+  pop.style.left = Math.max(scrollX + 16, Math.min(r.left + scrollX, scrollX + innerWidth - w - 16)) + 'px';
+  pop.style.top = (r.bottom + scrollY + 6) + 'px';
+  (pop.querySelector('.ci') || pop.querySelector('#cite-new')).focus();
+}
+function closeCitePop(refocus) {
+  const pop = $('#citepop'); if (!pop || pop.hidden) return;
+  pop.hidden = true;
+  if (refocus && CITE_T) { const ta = $('#f-' + CITE_T.key); if (ta) { ta.focus(); ta.setSelectionRange(CITE_T.at, CITE_T.at); } }
+}
+async function onCitePop(e) {
+  const b = e.target && e.target.closest && e.target.closest('[data-ins]'); if (!b) return;
+  const v = b.dataset.ins;
+  if (v === 'close') { closeCitePop(true); return; }
+  let ins;
+  if (v === 'cons') ins = '（本會專家共識）';
+  else if (v === 'new') {
+    const inp = $('#cite-new'), t = inp.value.trim(); if (!t) { inp.focus(); return; }
+    b.disabled = true; const n = await addRef(t); b.disabled = false;
+    if (!n) return; ins = `〔${n}〕`;
+  } else ins = `〔${v}〕`;
+  const T = CITE_T, ta = T && $('#f-' + T.key); closeCitePop(false); if (!ta) return;
+  const at = Math.min(T.at, ta.value.length);
+  ta.value = ta.value.slice(0, at) + ins + ta.value.slice(at);
+  ta.focus(); ta.setSelectionRange(at + ins.length, at + ins.length); ta._sel = at + ins.length;
+  ta.dispatchEvent(new Event('input', { bubbles: true }));
+}
 function renderRefs() {
   const box = $('#refs-list'); if (!box) return;
   box.innerHTML = state.data.refs.map((r, i) => `<div class="r"><span>${i + 1}.</span><input type="text" id="ref-${i}" data-k="refs.${i}" value="${esc(r)}" aria-label="文獻 ${i + 1}"></div>`).join('');
+  renderAllCites();
 }
 function setToolbar() {
   const has = !!state.socId && (state.mode === 'local' || state.mode === 'cloud');
@@ -1774,6 +1939,7 @@ function renderLanding() {
 }
 function openLocal(id) {
   if (unsub) { unsub(); unsub = null; }
+  REF_DIRTY.clear();
   state.mode = 'local'; state.admin = false; state.token = ''; state.socId = id; state.data = loadLocal(id);
   try { history.replaceState(null, '', location.pathname + '#' + id); } catch (e) {} // 重新整理時留在本頁；直接開網址則到首頁（1151012）
   renderEditor();
@@ -1852,7 +2018,8 @@ function renderEditor() {
 
   const refs = `<section class="chapter" id="sec-refs">
     <h2>參考文獻</h2>
-    <p class="lead">（選填）本會建議所依據之文獻，建議採APA或Vancouver格式。</p>
+    <p class="lead">本會建議所依據之文獻、國內外臨床指引或評估量表，請逐筆登錄於下方，採Vancouver格式。各填寫格以「插入引用」標示〔編號〕；手冊依內文首次出現之順序重新編號，未於內文引用之文獻列於最後。</p>
+    <p class="hint" style="margin:0 0 14px">〔編號〕即下方之序號，不會因刪改而變動。不再使用之文獻，清空該筆內容即可；手冊會自動略過空白者。</p>
     <div class="fill"><div class="hd"><span class="q">本會參考文獻</span></div><div class="refs-list" id="refs-list"></div>
     <div class="refs-act"><button class="btn sm" type="button" id="btn-addref">新增一筆</button></div></div>
   </section>`;
@@ -1925,6 +2092,7 @@ function updateProgress() {
   $('#st-prog').textContent = `已填 ${done}／${it.length} 格｜案例 ${nc}／${CASE_GOAL} 則`;
   const dc = $('#dot-cases'); if (dc) dc.classList.toggle('done', nc >= CASE_GOAL);
   $('#st-bar').style.width = (done / it.length * 100) + '%';
+  renderAllCites();
   STAGES.forEach(s => { const dot = document.querySelector(`.dot[data-stage="${s.n}"]`); if (dot) dot.classList.toggle('done', it.filter(x => x[0] === s.n).every(x => x[1])); });
 }
 function onInput(e) {
@@ -1946,7 +2114,7 @@ function onInput(e) {
   if (/^x\.K\d+\.t$/.test(k)) updateWhere();
   updateProgress();
   if (state.mode === 'cloud') {
-    if (k.startsWith('refs.')) queueCloud('refs', state.data.refs.slice());
+    if (k.startsWith('refs.')) { REF_DIRTY.add(+k.split('.')[1]); queueCloud('refs', null); }
     else queueCloud(k, val);
   } else saveLocal();
   if (/^x\.K\d+\./.test(k)) { const kk = k.split('.')[1], del = $(`[data-delcase="${kk}"]`); if (!!del !== caseBlank(kk)) { const a = document.activeElement; renderCases(); if (a && a.id && $('#' + a.id)) $('#' + a.id).focus(); } }
@@ -1994,11 +2162,12 @@ function recBlock(k, prof) {
   const label = fillLabel(k, prof);
   let extra = '';
   if (k === '3A' && prof.diag.length) extra = `<table><tr><th style="width:34%">款別／疾病</th><th>確診資格依據</th></tr>${prof.diag.map(d => `<tr><td>${esc(d.label)}</td><td>${esc(d.basis)}</td></tr>`).join('')}</table>`;
-  return `<div class="rec"><div class="code">【${codeOf(k)}】${esc(label)}</div>${extra}${v ? v.split(/\n+/).map(p => `<p>${esc(p)}</p>`).join('') : '<p class="empty">（尚未填寫）</p>'}</div>`;
+  return `<div class="rec"><div class="code">【${codeOf(k)}】${esc(label)}</div>${extra}${v ? v.split(/\n+/).map(p => `<p>${citeHTML(p)}</p>`).join('') : '<p class="empty">（尚未填寫）</p>'}</div>`;
 }
 function renderHandbook() {
   const soc = socOf(state.socId); if (!soc) return;
   const prof = profile(soc), d = state.data;
+  CITE_MAP = new Map(); // 手冊編號依各階段內文之首次出現順序（各階段先於「本會建議一覽」產生）
   // 核定狀態（d.status === 'approved'）由基金會管理者登錄；登錄功能隨權限一併建置，未登錄前一律為草案
   const approved = d.status === 'approved';
   const cover = `<section class="sheet"><div class="cover">
@@ -2048,13 +2217,15 @@ function renderHandbook() {
   </section>`;
 
   const filled = printed;
+  // 參考文獻：手冊編號序（內文引用者），其後為未引用者；案例內之引用於下方案例產生時接續編號
+  const refListOf = () => [...CITE_MAP.entries()].sort((a, b) => a[1] - b[1]).map(([n]) => refText(n)).concat(d.refs.map((r, i) => [i + 1, (r || '').trim()]).filter(([n, r]) => r && !CITE_MAP.has(n)).map(x => x[1]));
   const caseSheet = `<section class="sheet">
     <h2>六、案例</h2>
     ${filled.length ? `<p class="muted">以下為本會具代表性之案例，含臨床上較感困擾之情境，說明套用本指引之處理。案例均已去識別化。</p>
-    ${filled.map((k, i) => { const c = d.x[k]; return `<div class="case-b"><h3>案例${zh(i + 1)}｜${esc((c.t || '').trim() || '（未命名）')}</h3>${(c.b || '').split(/\n+/).filter(x => x.trim()).map(x => `<p>${esc(x)}</p>`).join('') || '<p class="empty">（尚未填寫內容）</p>'}</div>`; }).join('')}`
+    ${filled.map((k, i) => { const c = d.x[k]; return `<div class="case-b"><h3>案例${zh(i + 1)}｜${esc((c.t || '').trim() || '（未命名）')}</h3>${(c.b || '').split(/\n+/).filter(x => x.trim()).map(x => `<p>${citeHTML(x)}</p>`).join('') || '<p class="empty">（尚未填寫內容）</p>'}</div>`; }).join('')}`
     : '<p class="empty">（尚未提供案例）</p>'}
     <h2>七、參考文獻</h2>
-    ${d.refs.some(r => (r || '').trim()) ? `<ol>${d.refs.filter(r => (r || '').trim()).map(r => `<li>${esc(r)}</li>`).join('')}</ol>` : '<p class="empty">（無）</p>'}
+    ${(rl => rl.length ? `<ol>${rl.map(r => `<li>${esc(r)}</li>`).join('')}</ol>` : '<p class="empty">（無）</p>')(refListOf())}
   </section>`;
 
   const app = `<section class="sheet">
@@ -2383,13 +2554,16 @@ function init() {
   main.addEventListener('toggle', e => { const d = e.target; if (d.classList && d.classList.contains('dz') && d.id) { if (d.open) DZ_OPEN.add(d.id); else DZ_OPEN.delete(d.id); } }, true);
   main.addEventListener('input', onInput);
   main.addEventListener('focusout', onBlur);
+  main.addEventListener('focusout', e => { const el = e.target; if (el.tagName === 'TEXTAREA' && el.id && el.id.startsWith('f-')) el._sel = el.selectionEnd; }, true);
+  document.addEventListener('mousedown', e => { const pop = $('#citepop'); if (pop && !pop.hidden && !pop.contains(e.target) && !(e.target.closest && e.target.closest('[data-cite]'))) closeCitePop(false); });
   main.addEventListener('click', e => {
     const t = e.target.closest('button'); if (!t) return;
     if (t.dataset.fb) { e.preventDefault(); fbOpen(t.dataset.fb); return; }
+    if (t.dataset.cite) { e.preventDefault(); const pop = $('#citepop'); if (pop && !pop.hidden && pop._btn === t) closeCitePop(true); else openCitePop(t); return; }
     if (t.id === 'btn-addref') {
       state.data.refs.push(''); renderRefs();
       const i = state.data.refs.length - 1; $('#ref-' + i).focus();
-      if (state.mode === 'cloud') queueCloud('refs', state.data.refs.slice()); else saveLocal();
+      if (state.mode !== 'cloud') saveLocal();
     } else if (t.id === 'btn-addcase') {
       const ks = caseKeys(), vis = visibleCases(), hid = ks.find(x => caseBlank(x) && !vis.includes(x));
       if (hid) { CASE_SHOWN.add(caseSid(hid)); renderCases(); updateProgress(); $('#t-' + hid).focus(); return; }
