@@ -1151,7 +1151,7 @@ function hcItems(stage) {
 function hcBlockHTML(stage, inEditor) {
   if (!hcStageField(stage)) return '';
   const it = hcItems(stage), h = `<div class="gh">${HC_TAG}</div>`;
-  if (!it.length) return h + (inEditor ? '<p class="refline">尚待台灣安寧緩和醫學學會提供，審定後列入。</p>' : '<div class="ref">尚待台灣安寧緩和醫學學會提供，審定後列入。</div>');
+  if (!it.length) return h + (inEditor ? '<p class="refline">由台灣安寧緩和醫學學會撰寫，經審定後列入。</p>' : '<div class="ref">由台灣安寧緩和醫學學會撰寫，經審定後列入。</div>');
   return h + `<ul>${it.map(([t, k, sx]) => `<li>${esc(t).replace(/\n/g, '<br>')}${tag(k, sx)}</li>`).join('')}</ul>`;
 }
 function hcVal(g, f) { return (((state.data.hc || {})[g] || {})[f]) || ''; }
@@ -1326,17 +1326,23 @@ function dzAuto(prof) {
 }
 function dzEntries() {
   const prof = profile(socOf(state.socId)), dz = state.data.dz, auto = dzAuto(prof), cards = [];
-  auto.forEach(a => { if (!(dz[a.id] || {}).m) cards.push(Object.assign({ t: 'auto' }, a)); });
-  Object.keys(dz).filter(id => /^G\d+$/.test(id)).sort(byNum).forEach(id => {
-    const mem = auto.filter(a => (dz[a.id] || {}).m === id);
-    if (mem.length) cards.push({ id, t: 'group', n: dz[id].n || '（未命名群組）', k: [...new Set(mem.map(a => a.k))].join('、'), lg: mem.map(a => a.lg).flat(), mem });
-  });
-  Object.keys(dz).filter(id => /^S\d+$/.test(id)).sort(byNum).forEach(id => {
+  // 併入之群組須仍存在，否則視為未合併（1151206）
+  const live = id => { const m = (dz[id] || {}).m; return m && /^G\d+$/.test(m) && dz[m] ? m : ''; };
+  // 研發小組新增之第一款疾病亦得併入群組（1151206）
+  const selfs = Object.keys(dz).filter(id => /^S\d+$/.test(id)).sort(byNum).map(id => {
     const e = dz[id], k = e.k || SELF_KINDS[0];
-    cards.push({ id, t: 'self', n: e.n || '', k: k === SELF_KINDS[1] ? '情境' : k, lg: k === SELF_KINDS[0] ? ['k1'] : [] });
+    return { id, t: 'self', n: e.n || '', k: k === SELF_KINDS[1] ? '情境' : k, lg: k === SELF_KINDS[0] ? ['k1'] : [] };
   });
+  // 款別序：第一款→第二至四款→第五款（依公告類別序）→情境
+  const rk = x => x.id === 'A2' ? 200 : x.id === 'A3' ? 300 : x.id === 'A4' ? 400 : /^A5_/.test(x.id) ? 500 + +x.id.slice(3) : x.t === 'self' ? (x.k.startsWith('第一款') ? 100 : 900) : 950;
+  auto.forEach(a => { if (!live(a.id)) cards.push(Object.assign({ t: 'auto' }, a)); });
+  Object.keys(dz).filter(id => /^G\d+$/.test(id)).sort(byNum).forEach(id => {
+    const mem = auto.filter(a => live(a.id) === id).concat(selfs.filter(s => live(s.id) === id)).sort((a, b) => rk(a) - rk(b));
+    if (mem.length) cards.push({ id, t: 'group', n: dz[id].n || '（未命名群組）', k: [...new Set(mem.map(a => a.k))].join('、'), lg: [...new Set(mem.map(a => a.lg).flat())], mem });
+  });
+  selfs.forEach(s => { if (!live(s.id)) cards.push(s); });
   // 依款別排列：第一款→第五款（第五款依公告類別序）→情境；同款依建立順序
-  const rank = c => { const g = c.t === 'group' ? c.mem : [c]; return Math.min(...g.map(x => x.id === 'A2' ? 200 : x.id === 'A3' ? 300 : x.id === 'A4' ? 400 : /^A5_/.test(x.id) ? 500 + +x.id.slice(3) : x.t === 'self' ? (x.k.startsWith('第一款') ? 100 : 900) : 950)); };
+  const rank = c => Math.min(...(c.t === 'group' ? c.mem : [c]).map(rk));
   cards.forEach((c, i) => { c._i = i; });
   cards.sort((a, b) => rank(a) - rank(b) || a._i - b._i);
   return { auto, cards, prof };
@@ -1382,7 +1388,7 @@ function dzBadge(n, total) { return `<span class="dzst${n === total ? ' done' : 
 function dzCardHTML(e, stage) {
   const title = stage === 2 ? esc(dzName(e)) : `${esc(dzName(e))}　→　${esc(e.k)}`;
   const src = stage === 2 ? '對應臨床條件：' + esc(e.k) : DZ_TAG[e.t][0];
-  const mem = e.mem ? `<div class="hint">本組包括：${e.mem.map(m => esc(m.n)).join('、')}</div>` : '';
+  const mem = e.mem ? `<div class="hint">本組包括：${e.mem.map(m => esc(dzName(m))).join('、')}</div>` : '';
   const body = stage === 2 ? dfieldHTML(e.id, 'a') + dfieldHTML(e.id, 'b') : legalHTML(e) + dfieldHTML(e.id, 'c', [...(e.lg.includes('k1') ? [GQ_K1] : []), ...(e.lg.some(x => x === 'k2' || x === 'k3') ? [GQ_K23] : [])]);
   const fs = stage === 2 ? ['a', 'b'] : ['c'], cid = `dzc-${stage}-${e.id}`;
   return `<details class="fill dz" id="${cid}"${DZ_OPEN.has(cid) ? ' open' : ''}><summary class="hd"><span class="q">${title}</span><span class="src-l">${src}</span>${dzBadge(fs.filter(f => dzDone(e.id, f)).length, fs.length)}</summary>${mem}${body}</details>`;
@@ -1432,14 +1438,17 @@ function dzListHTML(prof) {
   const groups = cards.filter(c => c.t === 'group');
   const allGroups = Object.keys(dz).filter(id => /^G\d+$/.test(id)).sort(byNum);
   const tagH = t => `<span class="tagp ${DZ_TAG[t][1]}">${DZ_TAG[t][0]}</span>`;
-  const autoRow = a => { const m = (dz[a.id] || {}).m || ''; return `<div class="dl-row${m ? ' merged' : ''}"><span class="k">${esc(a.k)}</span><span>${esc(a.n)}${tagH('auto')}</span><span class="act"><select data-merge="${a.id}" aria-label="合併至群組"><option value="">（不合併）</option>${allGroups.map(g => `<option value="${g}"${m === g ? ' selected' : ''}>併入：${esc(dz[g].n || '未命名群組')}</option>`).join('')}<option value="__new">＋併入新群組…</option></select></span></div>`; };
-  const groupRow = g => `<div class="dl-row grp"><span class="k">${esc(g.k)}</span><span><input type="text" data-k="dz.${g.id}.n" value="${esc(dz[g.id].n || '')}" placeholder="群組名稱" aria-label="群組名稱">${tagH('group')}<small class="mem">包括：${g.mem.map(m => esc(m.n)).join('、')}</small></span><span class="act"><button class="linkbtn" type="button" data-ungroup="${g.id}">解散</button></span></div>`;
-  const selfRow = s => `<div class="dl-row"><span class="k">第一款　末期病人</span><span><input type="text" data-k="dz.${s.id}.n" value="${esc(dz[s.id].n || '')}" placeholder="疾病名稱（例：心衰竭）" aria-label="疾病名稱">${tagH('self')}</span><span class="act"><button class="linkbtn" type="button" data-delself="${s.id}">刪除</button></span></div>`;
+  const liveM = id => { const m = (dz[id] || {}).m || ''; return m && dz[m] ? m : ''; };
+  const mergeSel = (id, m) => `<select data-merge="${id}" aria-label="合併至群組"><option value="">（不合併）</option>${allGroups.map(g => `<option value="${g}"${m === g ? ' selected' : ''}>併入：${esc(dz[g].n || '未命名群組')}</option>`).join('')}<option value="__new">＋併入新群組…</option></select>`;
+  const autoRow = a => { const m = liveM(a.id); return `<div class="dl-row${m ? ' merged' : ''}"><span class="k">${esc(a.k)}</span><span>${esc(a.n)}${tagH('auto')}</span><span class="act">${mergeSel(a.id, m)}</span></div>`; };
+  const groupRow = g => `<div class="dl-row grp"><span class="k">${esc(g.k)}</span><span><input type="text" data-k="dz.${g.id}.n" value="${esc(dz[g.id].n || '')}" placeholder="群組名稱" aria-label="群組名稱">${tagH('group')}<small class="mem">包括：${g.mem.map(m => esc(dzName(m))).join('、')}</small></span><span class="act"><button class="linkbtn" type="button" data-ungroup="${g.id}">解散</button></span></div>`;
+  const selfRow = s => { const m = liveM(s.id); return `<div class="dl-row${m ? ' merged' : ''}"><span class="k">第一款　末期病人</span><span><input type="text" data-k="dz.${s.id}.n" value="${esc(dz[s.id].n || '')}" placeholder="疾病名稱（例：心衰竭）" aria-label="疾病名稱">${tagH('self')} <button class="linkbtn" type="button" data-delself="${s.id}">刪除</button></span><span class="act">${mergeSel(s.id, m)}</span></div>`; };
+  const selfIds = Object.keys(dz).filter(id => /^S\d+$/.test(id)).sort(byNum).map(id => ({ id }));
   return `<h3>本會病主相關疾病</h3>
     <p class="lead" style="font-size:16px;margin-top:6px">${isHospice() ? '下列為本會得擔任確診之疾病；階段三「確診方」之疾病卡依此清單產生。' : '下列為本專科病人可能符合病主法臨床條件之疾病；階段二、三之疾病卡依此清單產生。第二至五款由本模板依上表預設；第一款（末期病人）由研發小組自列本專科可能進展至末期之疾病。'}<br>疾病名稱中之「末期」（如末期腎臟病、末期心衰竭），不當然等同《安寧緩和醫療條例》所定之末期病人。<br>病程與處理相近者，研發小組得合併為一組。</p>
     <div class="dl"><div class="dl-head"><span>對應臨床條件</span><span>疾病</span><span></span></div>
-    ${auto.map(autoRow).join('')}${groups.map(groupRow).join('')}${cards.filter(c => c.t === 'self').map(selfRow).join('')}
-    ${(() => { const m1 = prof.diag.find(x => x.label.startsWith('第一款')); if (!m1 || cards.some(c => c.t === 'self' && c.k.startsWith('第一款'))) return ''; const lead = m1.st === 'yes' ? '本會專科醫師得擔任第一款之確診' : m1.st === 'member' ? '本會會員得依其部定專科擔任第一款之確診' : '本會會員得否擔任第一款之確診，尚待確認'; return `<div class="dl-row hintrow"><span class="k">第一款　末期病人</span><span>${lead}；${isHospice() ? '確認後，請以下方「＋新增第一款之疾病」列出本會得擔任確診之疾病。' : '請以下方「＋新增第一款之疾病」列出本專科可能進展至末期之疾病。'}</span><span class="act"></span></div>`; })()}
+    ${auto.map(autoRow).join('')}${groups.map(groupRow).join('')}${selfIds.map(selfRow).join('')}
+    ${(() => { const m1 = prof.diag.find(x => x.label.startsWith('第一款')); if (!m1 || selfIds.some(s => (dz[s.id].k || SELF_KINDS[0]).startsWith('第一款'))) return ''; const lead = m1.st === 'yes' ? '本會專科醫師得擔任第一款之確診' : m1.st === 'member' ? '本會會員得依其部定專科擔任第一款之確診' : '本會會員得否擔任第一款之確診，尚待確認'; return `<div class="dl-row hintrow"><span class="k">第一款　末期病人</span><span>${lead}；${isHospice() ? '確認後，請以下方「＋新增第一款之疾病」列出本會得擔任確診之疾病。' : '請以下方「＋新增第一款之疾病」列出本專科可能進展至末期之疾病。'}</span><span class="act"></span></div>`; })()}
     <div class="dl-row add"><span class="k"></span><span><button class="linkbtn" type="button" data-addself="0">＋新增第一款之疾病</button></span><span class="act"></span></div></div>`;
 }
 function dzKeys() { return Array.from(document.querySelectorAll('textarea[data-k^="dz."]')).map(el => el.id.slice(2)); }
