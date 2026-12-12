@@ -695,8 +695,7 @@ const SOCIETIES = [
   { id: 'neuro', name: '台灣神經學學會', domain: '神經醫學', base: '神經科（部定專科）',
     m1: 'yes', n23: 'yes', n4: 'yes', k5: { '神經': 'yes' }, r3: 'lead' },
   { id: 'neurosurg', name: '台灣神經外科醫學會', domain: '神經外科', base: '神經外科（部定專科）',
-    m1: 'yes', n23: 'yes', n4: 'yes', k5: { '神經': 'gray' }, r3: 'lead',
-    note: '第五款公告所稱「神經醫學專科」是否包含神經外科，待確認。' },
+    m1: 'yes', n23: 'yes', n4: 'yes', k5: { '神經': 'yes' }, r3: 'lead' },
   { id: 'psych', name: '台灣精神醫學會', domain: '精神醫學', base: '精神科（部定專科）',
     m1: 'yes', n23: 'no', n4: 'yes', k5: { '精神': 'yes' }, r3: 'lead' },
   { id: 'geripsych', name: '台灣老年精神醫學會', full: '社團法人台灣老年精神醫學會', domain: '老年精神醫學', base: '精神科（部定專科）；老年精神醫學為其次專科',
@@ -719,20 +718,18 @@ const SOCIETIES = [
   { id: 'nephro', name: '台灣腎臟醫學會', full: '社團法人台灣腎臟醫學會', domain: '腎臟醫學', base: '內科（部定專科）；腎臟醫學為其次專科',
     m1: 'yes', n23: 'no', n4: 'no', k5: { '內科': 'yes' }, r3: 'lead' },
   { id: 'geri', name: '台灣老年學暨老年醫學會', domain: '老年醫學', base: '老年醫學為學會專科（非部定）；會員之部定專科多為內科、家庭醫學科',
-    m1: 'member', n23: 'no', n4: 'gray', k5: {},
+    m1: 'member', n23: 'no', n4: 'member', k5: {},
     r3: 'tbd',
-    note: '老年醫學非部定專科，且與「神經或精神醫學相關」不直接對應；第四款資格依會員個人之部定專科，待確認。' },
+    note: '老年醫學非部定專科，且與「神經或精神醫學相關」不直接對應；第四款資格依會員個人之部定專科。' },
   { id: 'cardio', name: '中華民國心臟學會', full: '社團法人中華民國心臟學會', domain: '心臟醫學', base: '內科（部定專科）；心臟醫學為其次專科',
     m1: 'yes', n23: 'no', n4: 'no', k5: { '心臟': 'yes', '內科': 'yes' }, r3: 'lead' },
   { id: 'pedpulm', name: '台灣兒童胸腔暨重症醫學會', domain: '兒童胸腔及重症醫學', base: '兒科（部定專科）；兒童胸腔及重症為其次專科',
-    m1: 'yes', n23: 'no', n4: 'no', k5: { '小兒': 'yes', '胸腔': 'gray', '重症': 'gray' }, r3: 'lead',
-    note: '第五款公告所稱「胸腔醫學專科」「重症醫學專科」是否包含兒童胸腔及重症次專科，待確認。' },
+    m1: 'yes', n23: 'no', n4: 'no', k5: { '小兒': 'yes', '胸腔': 'yes', '重症': 'yes' }, r3: 'lead' },
   { id: 'fammed', name: '台灣家庭醫學醫學會', domain: '家庭醫學', base: '家庭醫學科（部定專科）',
     m1: 'gray', m1n: '依個案疾病，是否屬「與該疾病診斷或治療相關」，待確認', n23: 'no', n4: 'no', k5: {},
     r3: 'tbd' },
   { id: 'pulm', name: '台灣胸腔暨重症加護醫學會', domain: '胸腔暨重症加護醫學', base: '內科（部定專科）；胸腔暨重症加護為其次專科',
-    m1: 'yes', n23: 'no', n4: 'no', k5: { '胸腔': 'yes', '內科': 'yes', '重症': 'gray' }, r3: 'lead',
-    note: '第五款公告所稱「重症醫學專科」是否包含胸腔暨重症加護次專科，待確認（重症醫學科另為部定專科）。' },
+    m1: 'yes', n23: 'no', n4: 'no', k5: { '胸腔': 'yes', '內科': 'yes', '重症': 'yes' }, r3: 'lead' },
   { id: 'radonc', name: '台灣放射腫瘤學會', domain: '放射腫瘤', base: '放射腫瘤科（部定專科）',
     m1: 'yes', n23: 'no', n4: 'no', k5: {},
     r3: 'lead' }
@@ -768,7 +765,7 @@ const FILLS = {
   '2B': { stage: 2, label: '啟動緩和共同照護之時機與指標', hospLabel: '接受照會後之緩和共同照護內容與分工', hospNote: '本格寫各疾病共通之做法；因疾病不同而需調整者，於內文補充。' }, // 台灣安寧緩和醫學學會為受照會方，題目不同（1151013）
   '3A': { stage: 3, label: '操作型確診指標及所需檢查', refLabel: '本專科轉介或會同確診之專科與流程' },
   '3B': { stage: 3, label: '照會確認之作業流程', only: 'hospice' }, // 受照會方；僅台灣安寧緩和醫學學會（1151012）
-  '4A': { stage: 4, label: '本專科意思能力之確認方式' },
+  '4A': { stage: 4, label: '病人意願的確認方式' },
   '4B': { stage: 4, label: '臨床書面或口頭意思表示與AD不一致時之處理流程' },
   '4C': { stage: 4, label: '限時嘗試之適用情況與討論過程', note: '限時嘗試不預設期間，而是依病人狀況，與病人共同約定嘗試的目標、評估指標與重新評估的時點。本格請寫本專科在這個過程中的做法。' }, // 依王英偉前署長意見調整（1151016）
   '5A': { stage: 5, label: '本專科常見執行情境之處置、協作分工與緩和醫療之專科調整' }
@@ -1986,7 +1983,7 @@ function renderEditor() {
   const basic = `<section class="chapter" id="sec-basic">
     <h2>本會資料與角色</h2>
     <p class="subt">${esc(soc.name)}</p>
-    <p class="lead">部定專科基礎：${esc(soc.base)}</p>
+    <p class="lead">部定專科範圍：${esc(soc.base)}</p>
     <div class="basic-grid">
       <div class="field"><label for="m-team">研發小組（召集人與成員）</label><textarea id="m-team" data-k="meta.team">${esc(d.meta.team)}</textarea></div>
       <div class="field"><label for="m-version">版本與日期</label><input type="text" id="m-version" data-k="meta.version" value="${esc(d.meta.version)}"></div>
