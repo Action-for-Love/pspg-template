@@ -272,6 +272,7 @@ details.lg summary { cursor: pointer; padding: 8px 14px; font-family: var(--seri
 .cbox .cm-issued { border-left: 3px solid var(--ok); background: var(--ok-soft); border-radius: 0 8px 8px 0; padding: 8px 12px; margin-bottom: 10px; }
 .cbox .cm-act { margin-top: 8px; text-align: right; }
 body.ro #main textarea[readonly], body.ro #main input[readonly] { background: #fafafa; color: var(--muted); }
+#main textarea.locked { background: #fafafa; color: var(--muted); }
 .rvchip { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; padding: 1px 8px; border-radius: 999px; background: var(--soft); margin: 2px 4px 2px 0; }
 .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-top: 24px; }
 .tile { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; min-width: 0; }
@@ -900,6 +901,88 @@ function errText(e) {
 let unsub = null;
 const pending = new Map();      // 欄位路徑 → 計時器（尚未上傳之本機修改）
 const remoteWaiting = new Set(); // 正在編輯時收到他人更新之欄位
+// ---------- 同時編輯之保護（1151230）----------
+// 第一層：佔用提示。點進某格即於 lk.<格> 記下佔用者；他人畫面上該格暫時唯讀，對方離開或三分鐘未輸入即放開。
+// 第二層：存檔前比對。base 記下本機最後一次與雲端一致之內容；存檔時雲端已被他人改過者，不覆蓋，改為合併，並將雙方版本存入歷史版本。
+const TEXT_RE = /^(f\.\w+|dz\.\w+\.[abc]|hc\.g\d+\.[abc]|x\.K\d+\.(?:b|fb)|meta\.team)$/;
+const base = new Map();
+const cfNote = new Map();
+const cfBy = new Map(); // 存檔期間又有新輸入時，記下同時修改者，供下一次存檔之提示使用
+const LOCK_MS = 180000;
+const CLIENT_ID = Math.random().toString(36).slice(2, 10);
+let locks = {}, lockSeen = {}, myLock = null, myLockAt = 0;
+const str = v => (typeof v === 'string' ? v : '');
+const lockKey = path => path.replace(/\./g, '_');
+function textPaths(d) {
+  const out = ['meta.team'];
+  Object.keys(d.f || {}).forEach(k => out.push('f.' + k));
+  Object.keys(d.dz || {}).forEach(id => ['a', 'b', 'c'].forEach(f => out.push(`dz.${id}.${f}`)));
+  Object.keys(d.hc || {}).forEach(g => ['a', 'b', 'c'].forEach(f => out.push(`hc.${g}.${f}`)));
+  Object.keys(d.x || {}).forEach(k => { if (/^K\d+$/.test(k)) out.push(`x.${k}.b`, `x.${k}.fb`); });
+  return out;
+}
+function syncBase(nd, reset) {
+  if (reset) base.clear();
+  textPaths(nd).forEach(p => { const r = str(getPath(nd, p)); if (reset || (!pending.has(p) && str(getPath(state.data, p)) === r)) base.set(p, r); });
+}
+function diffSpan(a, b) { // a 改成 b：a 被取代之區間 [s, e) 與取代之文字
+  const n = Math.min(a.length, b.length);
+  let s = 0; while (s < n && a.charCodeAt(s) === b.charCodeAt(s)) s++;
+  if (s > 0 && (a.charCodeAt(s - 1) & 0xFC00) === 0xD800) s--;
+  let k = 0; while (k < n - s && a.charCodeAt(a.length - 1 - k) === b.charCodeAt(b.length - 1 - k)) k++;
+  if (k > 0 && (a.charCodeAt(a.length - k) & 0xFC00) === 0xDC00) k--;
+  return { s, e: a.length - k, ins: b.slice(s, b.length - k) };
+}
+function merge3(b, mine, theirs, name) {
+  if (mine === b || mine === theirs) return { text: theirs, kind: 'same' };
+  if (theirs === b) return { text: mine, kind: 'same' };
+  const m = diffSpan(b, mine), t = diffSpan(b, theirs);
+  if (m.s === m.e && t.s === t.e && m.s === t.s) { // 雙方於同一處新增：對方在前，本人在後
+    const sep = /\n$/.test(t.ins) || /^\n/.test(m.ins) ? '' : '\n';
+    return { text: b.slice(0, m.s) + t.ins + sep + m.ins + b.slice(m.s), kind: 'merged' };
+  }
+  if (m.e <= t.s) return { text: b.slice(0, m.s) + m.ins + b.slice(m.e, t.s) + t.ins + b.slice(t.e), kind: 'merged' };
+  if (t.e <= m.s) return { text: b.slice(0, t.s) + t.ins + b.slice(t.e, m.s) + m.ins + b.slice(m.e), kind: 'merged' };
+  if (!m.ins.trim()) return { text: theirs, kind: 'theirs' }; // 雙方改到同一段，而本人僅刪除：保留對方
+  const ls = m.s > 0 ? mine.lastIndexOf('\n', m.s - 1) + 1 : 0, me = mine.length - (b.length - m.e), le = mine.indexOf('\n', me);
+  const part = mine.slice(ls, le < 0 ? mine.length : le).trim(); // 保留對方，本人修改所在之整行接在後面
+  return { text: theirs.replace(/\s+$/, '') + `\n\n【${name}同時修改之內容】\n` + part, kind: 'kept' };
+}
+function takeLocks(d, reset) {
+  if (reset) { lockSeen = {}; myLock = null; cfNote.clear(); }
+  const lk = d && d.lk && typeof d.lk === 'object' ? d.lk : {};
+  Object.keys(lk).forEach(k => {
+    const L = lk[k] || {}, ms = L.at && L.at.toMillis ? L.at.toMillis() : 0, sig = (L.id || '') + ':' + ms;
+    if (!lockSeen[k] || lockSeen[k].sig !== sig) lockSeen[k] = { sig, t: ms && Date.now() - ms > LOCK_MS + 300000 ? 0 : Date.now() };
+  });
+  locks = lk;
+}
+function lockOf(path) { // 他人之有效佔用
+  const k = lockKey(path), L = locks[k];
+  if (!L || L.id === CLIENT_ID) return null;
+  return lockSeen[k] && Date.now() - lockSeen[k].t < LOCK_MS ? L : null;
+}
+function lockCell(el) { return state.mode === 'cloud' && !readOnly() && el && el.tagName === 'TEXTAREA' && el.id && el.id.startsWith('f-') && el.dataset.k ? lockKey(el.dataset.k) : ''; }
+async function setLock(key) {
+  const token = state.token; myLock = key; myLockAt = Date.now();
+  try { const { fs, db } = await fb(); await fs.updateDoc(fs.doc(db, 'drafts', token), { ['lk.' + key]: { by: editorName(), id: CLIENT_ID, at: fs.serverTimestamp() } }); } catch (e) { /* 佔用提示寫入失敗不影響編輯；存檔時仍有比對 */ }
+}
+async function dropLock(key) {
+  const token = state.token; if (myLock === key) myLock = null;
+  if (locks[key] && locks[key].id !== CLIENT_ID) return;
+  try { const { fs, db } = await fb(); await fs.updateDoc(fs.doc(db, 'drafts', token), { ['lk.' + key]: fs.deleteField() }); } catch (e) { /* 逾時後自動失效 */ }
+}
+function onFocusLock(e) {
+  const el = e.target, key = lockCell(el);
+  if (!key) return;
+  showFm(el.id.slice(2)); // 先依最新佔用狀態更新此格
+  if (lockOf(el.dataset.k)) { el.blur(); return; } // 他人編輯中：不停留於此格，他人之更新才會即時顯示
+  if (!el.readOnly) setLock(key);
+}
+function refreshLocks() {
+  if (state.mode !== 'cloud' || !state.data) return;
+  document.querySelectorAll('#main textarea[id^="f-"][data-k]').forEach(el => showFm(el.id.slice(2)));
+}
 async function openCloud(token, asAdmin) {
   setStatus('連線中…'); REF_DIRTY.clear();
   try {
@@ -912,7 +995,7 @@ async function openCloud(token, asAdmin) {
     if (asAdmin) { if (!state.role) await resolveRole(); if (state.role === 'reviewer' && !(d.rv || {})[state.me]) throw { code: 'permission-denied' }; }
     if (unsub) unsub();
     pending.clear(); remoteWaiting.clear();
-    state.mode = 'cloud'; state.admin = !!asAdmin; state.token = token; state.socId = d.soc; state.label = d.label || ''; state.data = normalize(d);
+    state.mode = 'cloud'; state.admin = !!asAdmin; state.token = token; state.socId = d.soc; state.label = d.label || ''; state.data = normalize(d); syncBase(state.data, true); takeLocks(d, true);
     if (!asAdmin) { lsSet(KEY + 'token', token); lsSet(KEY + 'tokenName', socOf(d.soc).name + (d.label ? '（' + d.label + '）' : '')); }
     renderEditor();
     setStatus('已連線雲端' + (d.updatedAt ? '；最後更新 ' + when(d.updatedAt) + '（' + (d.updatedBy || '') + '）' : ''));
@@ -925,6 +1008,7 @@ async function openCloud(token, asAdmin) {
 }
 function applyRemote(d) {
   const nd = normalize(d);
+  takeLocks(d);
   const stChanged = nd.status !== state.data.status;
   state.data.rv = nd.rv; state.data.rd = nd.rd; state.data.status = nd.status;
   CODES.forEach(k => {
@@ -948,6 +1032,7 @@ function applyRemote(d) {
   applyRemoteCases(nd);
   applyRemoteHc(nd);
   applyRemoteDz(nd);
+  syncBase(nd);
   if (stChanged) { renderEditor(); return; }
   renderAllComments();
   if (!refFocused()) {
@@ -955,6 +1040,7 @@ function applyRemote(d) {
     if (JSON.stringify(mr) !== JSON.stringify(state.data.refs)) { state.data.refs = mr; renderRefs(); }
   }
   updateProgress();
+  refreshLocks();
 }
 function applyRemoteCases(nd) {
   const rx = nd.x, before = caseKeys().join();
@@ -990,6 +1076,7 @@ function flushCloud(path) {
 }
 async function pushCloud(path, value, t) {
   if (path === 'refs') return pushRefs(t);
+  const token = state.token, isText = TEXT_RE.test(path) && typeof value === 'string';
   try {
     const { fs, db } = await fb();
     const upd = { [path]: value, updatedAt: fs.serverTimestamp(), updatedBy: editorName() };
@@ -997,22 +1084,63 @@ async function pushCloud(path, value, t) {
     const mh = path.match(/^hc\.(g\d+)\.([abc])$/);
     const m = path.match(/^f\.(\w+)$/) || path.match(/^x\.(K\d+)\.(?:t|b|r|fb|d|st|lc|lad|lopt|lhca|lcap)$/) || (mh ? [path, 'hc_' + mh[1] + '_' + mh[2]] : md ? [path, md[1] + '_' + md[2]] : null);
     if (m) upd['fm.' + m[1]] = { by: editorName(), at: fs.serverTimestamp() };
-    await fs.updateDoc(fs.doc(db, 'drafts', state.token), upd);
-    if (pending.get(path) === t) pending.delete(path);
-    setStatus('已同步至雲端 ' + hhmm());
-    if (m && /^(f\.\w+|x\.K\d+\.b|dz\.\w+\.[abc]|hc\.g\d+\.[abc])$/.test(path)) maybeHistory(m[1], value, false);
+    const ref = fs.doc(db, 'drafts', token);
+    let cf = null;
+    if (isText) { // 存檔前比對雲端：他人已改過而本機尚未取得者，不覆蓋，改為合併
+      await fs.runTransaction(db, async tx => {
+        cf = null;
+        const snap = await tx.get(ref), rd = snap.exists() ? snap.data() : {};
+        const remote = str(getPath(rd, path)), b = str(base.get(path)), u = Object.assign({}, upd);
+        if (remote !== b && remote !== value) {
+          const mg = merge3(b, value, remote, editorName());
+          cf = { theirs: remote, by: (m && ((rd.fm || {})[m[1]] || {}).by) || '其他成員', out: mg.text, kind: mg.kind };
+          u[path] = mg.text;
+        }
+        tx.update(ref, u);
+      });
+    } else await fs.updateDoc(ref, upd);
+    if (state.token !== token) return;
+    const newer = pending.get(path) !== t; // 存檔期間本機又有新的輸入
+    if (!newer) pending.delete(path);
+    if (cf && cfBy.has(path) && cf.by === editorName()) cf.by = cfBy.get(path);
+    if (cf && newer) cfBy.set(path, cf.by); else cfBy.delete(path);
+    if (isText) base.set(path, cf && !newer ? cf.out : value);
+    const hist = m && /^(f\.\w+|x\.K\d+\.b|dz\.\w+\.[abc]|hc\.g\d+\.[abc])$/.test(path);
+    if (cf && !newer) {
+      setPath(state.data, path, cf.out);
+      const el = document.querySelector(`#main [data-k="${path}"]`);
+      if (el && el.value !== cf.out) { const p = el.selectionStart; el.value = cf.out; if (document.activeElement === el) { try { el.setSelectionRange(p, p); } catch (e) { /* 游標位置無法還原時不處理 */ } } if (hist) updateCount(m[1]); }
+      updateProgress();
+    }
+    if (cf && cf.kind !== 'same') {
+      const note = cf.kind === 'merged' ? `${cf.by}同時修改了此格，雙方之修改已合併，請確認內容`
+        : cf.kind === 'kept' ? `${cf.by}同時修改了此格之同一段，雙方內容均已保留（您的內容接在後面），請整理`
+        : `${cf.by}同時修改了此格之同一段，已保留對方之內容；您的版本可於「歷史版本」找回`;
+      if (hist) {
+        const code = m[1];
+        maybeHistory(code, cf.theirs, true, cf.by + '（合併前）'); maybeHistory(code, value, true, editorName() + '（合併前）');
+        cfNote.set(code, note); showFm(code);
+        setTimeout(() => { if (cfNote.get(code) === note) { cfNote.delete(code); showFm(code); } }, 90000);
+      }
+      setStatus(note);
+    } else setStatus('已同步至雲端 ' + hhmm());
+    if (hist) maybeHistory(m[1], cf && !newer ? cf.out : value, false);
   } catch (e) {
     setStatus('儲存失敗：' + errText(e) + '。內容仍在畫面上，請稍後再試或匯出草稿檔');
+    if (isText && state.token === token && pending.get(path) === t && /unavailable|offline|network|deadline|aborted|Failed to fetch/i.test((e && (e.code || e.message)) || '')) {
+      const t2 = setTimeout(() => { if (state.token === token && state.mode === 'cloud') pushCloud(path, str(getPath(state.data, path)), t2); }, 8000);
+      pending.set(path, t2); // 連線恢復前每 8 秒重試
+    }
   }
 }
 const lastHist = {};
-async function maybeHistory(code, text, force) {
+async function maybeHistory(code, text, force, by) {
   const now = Date.now();
   if (!force && lastHist[code] && now - lastHist[code] < 5 * 60 * 1000) return;
   lastHist[code] = now;
   try {
     const { fs, db } = await fb();
-    await fs.addDoc(fs.collection(db, 'drafts', state.token, 'history'), { code, text, by: editorName(), at: fs.serverTimestamp() });
+    await fs.addDoc(fs.collection(db, 'drafts', state.token, 'history'), { code, text, by: by || editorName(), at: fs.serverTimestamp() });
   } catch (e) { /* 歷史版本寫入失敗不影響主要儲存 */ }
 }
 async function loadHistory(code) {
@@ -1030,7 +1158,7 @@ async function loadHistory(code) {
 const histCache = {};
 function restoreHistory(code, i) {
   const h = (histCache[code] || [])[i]; if (!h) return;
-  const el = $('#f-' + code); if (!el) return;
+  const el = $('#f-' + code); if (!el || el.readOnly) return;
   maybeHistory(code, el.value, true);
   el.value = h.text || ''; setPath(state.data, el.dataset.k, el.value); updateCount(code);
   queueCloud(el.dataset.k, el.value); flushCloud(el.dataset.k);
@@ -1610,10 +1738,15 @@ function updateCount(k) { const c = $('#cnt-' + k); if (c) c.textContent = (($('
 function showFm(k) {
   const el = $('#fm-' + k); if (!el) return;
   const m = state.data.fm[k];
-  let t = m && m.at ? `最後由 ${m.by || '未具名'} 於 ${when(m.at)} 修改` : '';
-  if (remoteWaiting.has(k)) t = '其他成員剛更新此格；離開此格後即顯示最新內容';
+  let t = m && m.at ? `最後由 ${m.by || '未具名'} 於 ${when(m.at)} 修改` : '', warn = remoteWaiting.has(k);
+  if (warn) t = '其他成員剛更新此格；離開此格後即顯示最新內容';
+  const ta = $('#f-' + k), lockable = ta && ta.dataset.k && state.mode === 'cloud' && !readOnly(), L = lockable ? lockOf(ta.dataset.k) : null;
+  if (lockable && L && !ta.classList.contains('locked')) { ta.readOnly = true; ta.classList.add('locked'); if (myLock === lockKey(ta.dataset.k)) myLock = null; if (document.activeElement === ta) ta.blur(); }
+  else if (ta && !L && ta.classList.contains('locked')) { ta.classList.remove('locked'); ta.readOnly = readOnly(); }
+  if (L) { t = `${L.by || '其他成員'}正在編輯此格；對方離開此格或三分鐘未輸入後，即可編輯`; warn = true; }
+  else if (cfNote.has(k)) { t = cfNote.get(k); warn = true; }
   el.textContent = t;
-  el.classList.toggle('warn', remoteWaiting.has(k));
+  el.classList.toggle('warn', warn);
 }
 function renderComment(k) {
   const box = $('#cm-' + k); if (!box) return;
@@ -1794,7 +1927,7 @@ function citePopHTML() {
     <div class="cl"><button class="linkbtn" type="button" data-ins="close">關閉</button></div>`;
 }
 function openCitePop(btn) {
-  const key = btn.dataset.cite, ta = $('#f-' + key); if (!ta || readOnly()) return;
+  const key = btn.dataset.cite, ta = $('#f-' + key); if (!ta || readOnly() || ta.readOnly) return;
   CITE_T = { key, at: ta._sel != null ? Math.min(ta._sel, ta.value.length) : ta.value.length };
   let pop = $('#citepop');
   if (!pop) {
@@ -2132,6 +2265,7 @@ function onInput(e) {
   if (/^x\.K\d+\.t$/.test(k)) updateWhere();
   updateProgress();
   if (state.mode === 'cloud') {
+    if (myLock && lockCell(el) === myLock && Date.now() - myLockAt > 60000 && !lockOf(k)) setLock(myLock);
     if (k.startsWith('refs.')) { REF_DIRTY.add(+k.split('.')[1]); queueCloud('refs', null); }
     else queueCloud(k, val);
   } else saveLocal();
@@ -2572,6 +2706,10 @@ function init() {
   main.addEventListener('toggle', e => { const d = e.target; if (d.classList && d.classList.contains('dz') && d.id) { if (d.open) DZ_OPEN.add(d.id); else DZ_OPEN.delete(d.id); } }, true);
   main.addEventListener('input', onInput);
   main.addEventListener('focusout', onBlur);
+  main.addEventListener('focusin', onFocusLock);
+  main.addEventListener('focusout', e => { const k = lockCell(e.target); if (k) dropLock(k); });
+  window.addEventListener('pagehide', () => { if (myLock) dropLock(myLock); });
+  setInterval(refreshLocks, 15000);
   main.addEventListener('focusout', e => { const el = e.target; if (el.tagName === 'TEXTAREA' && el.id && el.id.startsWith('f-')) el._sel = el.selectionEnd; }, true);
   document.addEventListener('mousedown', e => { const pop = $('#citepop'); if (pop && !pop.hidden && !pop.contains(e.target) && !(e.target.closest && e.target.closest('[data-cite]'))) closeCitePop(false); });
   main.addEventListener('click', e => {
@@ -2602,7 +2740,7 @@ function init() {
     } else if (t.dataset.delself) { dzDelSelf(t.dataset.delself);
     } else if (t.dataset.delcase) {
       deleteCase(t.dataset.delcase);
-    } else if (t.id === 'btn-leave') { flushAll(); lsDel(KEY + 'token'); lsDel(KEY + 'tokenName'); history.replaceState(null, '', location.pathname); renderLanding(); setStatus('已離開'); }
+    } else if (t.id === 'btn-leave') { flushAll(); if (myLock) dropLock(myLock); lsDel(KEY + 'token'); lsDel(KEY + 'tokenName'); history.replaceState(null, '', location.pathname); renderLanding(); setStatus('已離開'); }
     else if (t.id === 'btn-back-admin' || t.id === 'btn-refresh') renderAdmin();
     else if (t.id === 'btn-signout') adminSignOut();
     else if (t.dataset.hist) { const box = $('#hist-' + t.dataset.hist); if (box && !box.hidden) box.hidden = true; else loadHistory(t.dataset.hist); }
