@@ -699,6 +699,9 @@ const SOCIETIES = [
   { id: 'test', name: '【測試用】工作坊練習', domain: '〔本專科〕', base: '工作坊練習用；角色與確診資格僅為示範，不代表任何學會',
     test: true, m1: 'yes', m1n: '示範', n23: 'yes', n4: 'yes', k5: { '神經': 'yes', '心臟': 'yes' }, r3: 'lead',
     note: '此為工作坊練習用之示範設定，各學會實際之角色與確診資格以本模板之預設為準。' },
+  { id: 'test2', name: '【測試用】同仁試填', domain: '〔本專科〕', base: '同仁測試用；確診資格比照中華民國心臟學會之預設，僅為示範，不代表該學會',
+    test: true, hide: true, m1: 'yes', m1n: '示範', n23: 'no', n4: 'no', k5: { '心臟': 'yes', '內科': 'yes' }, r3: 'lead',
+    note: '此為同仁測試用之示範設定，各學會實際之角色與確診資格以本模板之預設為準。' },
   { id: 'cardio', name: '中華民國心臟學會', full: '社團法人中華民國心臟學會', domain: '心臟醫學', base: '內科（部定專科）；心臟醫學為其次專科',
     m1: 'yes', n23: 'no', n4: 'no', k5: { '心臟': 'yes', '內科': 'yes' }, r3: 'lead' },
   { id: 'critical', name: '中華民國重症醫學會', domain: '重症醫學', base: '重症醫學科（部定專科）',
@@ -1927,7 +1930,7 @@ function renderLanding() {
       <div class="who">試用</div>
       <h2>本機試填</h2>
       <p>不需邀請碼，內容只存在這台電腦之瀏覽器，不與他人共享，適合先熟悉介面。</p>
-      <div class="act"><select id="soc-pick" aria-label="選擇學會"><option value="">選擇學會</option>${SOCIETIES.map(s => `<option value="${s.id}">${esc(s.name)}</option>`).join('')}</select><button class="btn block" type="button" id="btn-local">開始試填</button><button class="linkbtn" type="button" id="btn-import-home">或匯入先前匯出之草稿檔</button></div>
+      <div class="act"><select id="soc-pick" aria-label="選擇學會"><option value="">選擇學會</option>${SOCIETIES.filter(s => !s.hide).map(s => `<option value="${s.id}">${esc(s.name)}</option>`).join('')}</select><button class="btn block" type="button" id="btn-local">開始試填</button><button class="linkbtn" type="button" id="btn-import-home">或匯入先前匯出之草稿檔</button></div>
     </section>
   </div>
   <div class="landing-msg"><p class="notice" id="landing-msg"></p></div>
