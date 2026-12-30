@@ -197,6 +197,13 @@ table.t.admin tr.testrow td { background: #fffaf6; }
 .ref-dx { margin: 14px 22px 0; font-size: 15px; }
 .ref-dx summary { cursor: pointer; color: var(--coral-ink); }
 .hist { margin: 0 22px 16px; background: var(--bg); border-radius: 10px; padding: 10px 14px; display: flex; flex-direction: column; gap: 8px; }
+.au { margin: 0 22px 16px; background: var(--bg); border-radius: 10px; padding: 10px 14px; display: flex; flex-direction: column; gap: 8px; }
+.aurow { display: grid; grid-template-columns: minmax(5.5em, max-content) minmax(0, 1fr); gap: 2px 14px; border-bottom: 1px solid var(--line); padding-bottom: 8px; }
+.aurow:last-child { border-bottom: 0; padding-bottom: 0; }
+.auwho { font-size: 13.5px; color: var(--muted); font-weight: 500; }
+.autext { font-size: 15px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.whobar input.need { border-color: var(--warn); box-shadow: 0 0 0 2px var(--warn); }
+.whobar .needmsg { flex: 1 1 100%; color: var(--warn); font-weight: 500; }
 .hrow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; align-items: center; border-bottom: 1px solid var(--line); padding-bottom: 8px; }
 .hrow:last-child { border-bottom: 0; padding-bottom: 0; }
 .hmeta { font-size: 13.5px; color: var(--muted); grid-column: 1; }
@@ -852,7 +859,7 @@ function normalize(d) {
   const b = blank(); d = d || {};
   return {
     meta: Object.assign(b.meta, d.meta || {}), f: Object.assign(b.f, d.f || {}), fm: d.fm || {}, c: d.c || {},
-    refs: Array.isArray(d.refs) && d.refs.length ? d.refs.slice() : b.refs, x: normCases(d.x), dz: d.dz && typeof d.dz === 'object' ? JSON.parse(JSON.stringify(d.dz)) : {}, rv: d.rv || {}, rd: d.rd ? JSON.parse(JSON.stringify(d.rd)) : {}, hc: d.hc && typeof d.hc === 'object' ? JSON.parse(JSON.stringify(d.hc)) : {}, status: d.status === 'approved' ? 'approved' : 'draft',
+    refs: Array.isArray(d.refs) && d.refs.length ? d.refs.slice() : b.refs, x: normCases(d.x), dz: d.dz && typeof d.dz === 'object' ? JSON.parse(JSON.stringify(d.dz)) : {}, rv: d.rv || {}, rd: d.rd ? JSON.parse(JSON.stringify(d.rd)) : {}, hc: d.hc && typeof d.hc === 'object' ? JSON.parse(JSON.stringify(d.hc)) : {}, fa: d.fa && typeof d.fa === 'object' ? d.fa : {}, status: d.status === 'approved' ? 'approved' : 'draft',
     soc: d.soc, updatedAt: d.updatedAt, updatedBy: d.updatedBy
   };
 }
@@ -901,6 +908,91 @@ function errText(e) {
 let unsub = null;
 const pending = new Map();      // 欄位路徑 → 計時器（尚未上傳之本機修改）
 const remoteWaiting = new Set(); // 正在編輯時收到他人更新之欄位
+// ---------- 逐段記錄作者（1151231）----------
+// fa.<格> = { h: 各行內容之雜湊, n: 各行之作者（首位為撰寫者，其後為修改者，以 \t 分隔；'' 為未記錄） }。
+// 於存檔之 transaction 內與內容一併寫入：未變動之行保留原作者，新增之行記為存檔者，修改之行附加存檔者。
+// 以雜湊對行：內容被未記錄作者之途徑改動（匯入草稿檔、舊版頁面）時，對不上之行顯示為「先前內容」，不致標錯。
+const AU_RE = /^(f\.\w+|x\.K\d+\.b|dz\.\w+\.[abc]|hc\.g\d+\.[abc])$/;
+const hashLine = t => { let h = 2166136261; for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); };
+function lcsPairs(a, b) { // 兩序列之最長共同子序列，回傳 [i, j] 配對（由前至後）
+  const n = a.length, m = b.length, out = [];
+  let s = 0; while (s < n && s < m && a[s] === b[s]) { out.push([s, s]); s++; }
+  let e = 0; while (e < n - s && e < m - s && a[n - 1 - e] === b[m - 1 - e]) e++;
+  const A = a.slice(s, n - e), B = b.slice(s, m - e);
+  if (A.length && B.length && A.length * B.length <= 1000000) {
+    const w = B.length + 1, dp = new Uint16Array((A.length + 1) * w);
+    for (let i = A.length - 1; i >= 0; i--) for (let j = B.length - 1; j >= 0; j--) dp[i * w + j] = A[i] === B[j] ? dp[(i + 1) * w + j + 1] + 1 : Math.max(dp[(i + 1) * w + j], dp[i * w + j + 1]);
+    let i = 0, j = 0;
+    while (i < A.length && j < B.length) { if (A[i] === B[j]) { out.push([s + i, s + j]); i++; j++; } else if (dp[(i + 1) * w + j] >= dp[i * w + j + 1]) i++; else j++; }
+  }
+  for (let k = e; k > 0; k--) out.push([n - k, m - k]);
+  return out;
+}
+function attrAlign(st, lines) { // 將已存之作者資料對回目前各行；對不上者為 ''
+  const names = lines.map(() => '');
+  if (!st || !Array.isArray(st.h) || !Array.isArray(st.n)) return names;
+  lcsPairs(st.h, lines.map(hashLine)).forEach(([i, j]) => { names[j] = str(st.n[i]); });
+  return names;
+}
+function similarLine(a, b) { // 前後相同之字數達較短者之半數：視為同一行之修改（原句多半仍在）
+  const n = Math.min(a.length, b.length);
+  let p = 0; while (p < n && a.charCodeAt(p) === b.charCodeAt(p)) p++;
+  let q = 0; while (q < n - p && a.charCodeAt(a.length - 1 - q) === b.charCodeAt(b.length - 1 - q)) q++;
+  return (p + q) * 2 >= Math.min(a.length, b.length);
+}
+function attrNext(st, oldText, newText, me) {
+  const o = oldText.split('\n'), nw = newText.split('\n'), on = attrAlign(st, o), nn = nw.map(() => '');
+  const pairs = lcsPairs(o, nw);
+  pairs.forEach(([i, j]) => { nn[j] = on[i]; });
+  let pi = 0, pj = 0; // 未配對之新行：與同一區塊內被取代之舊行依序比對
+  pairs.concat([[o.length, nw.length]]).forEach(([i, j]) => {
+    for (let a = pi, b = pj; b < j; a++, b++) {
+      if (!nw[b].trim()) continue;
+      if (a < i && o[a].trim() && similarLine(o[a], nw[b])) nn[b] = on[a].split('\t').includes(me) ? on[a] : on[a] + '\t' + me;
+      else nn[b] = me;
+    }
+    pi = i + 1; pj = j + 1;
+  });
+  nw.forEach((t, k) => { if (!t.trim()) nn[k] = ''; });
+  return { h: nw.map(hashLine), n: nn };
+}
+function auLabel(n) { const a = n.split('\t'), first = a[0] || '先前內容', rest = a.slice(1).filter(Boolean); return first + (rest.length ? `（${rest.join('、')}修改）` : ''); }
+function authorRuns(code) { // 目前內容逐段之作者；連續同一作者者併為一段
+  const ta = $('#f-' + code); if (!ta || !ta.dataset.k) return [];
+  const lines = ta.value.split('\n'), st = (state.data.fa || {})[lockKey(ta.dataset.k)], names = attrAlign(st, lines);
+  const hs = st && Array.isArray(st.h) ? new Set(st.h) : new Set(), unsaved = pending.has(ta.dataset.k), runs = [];
+  lines.forEach((t, i) => {
+    if (!t.trim()) { if (runs.length) runs[runs.length - 1].text += '\n'; return; }
+    const who = names[i] ? auLabel(names[i]) : (unsaved && !hs.has(hashLine(t)) ? '（存檔中）' : auLabel(''));
+    const last = runs[runs.length - 1];
+    if (last && last.who === who) last.text += t + '\n'; else runs.push({ who, text: t + '\n' });
+  });
+  return runs;
+}
+function authorsOf(code) { // 目前內容之撰寫者與修改者（依出現順序，不含未記錄者）
+  const ta = $('#f-' + code); if (!ta || !ta.dataset.k) return [];
+  const st = (state.data.fa || {})[lockKey(ta.dataset.k)], out = [];
+  attrAlign(st, ta.value.split('\n')).forEach(n => n.split('\t').forEach(x => { if (x && !out.includes(x)) out.push(x); }));
+  return out;
+}
+function renderAuthors(code) {
+  const box = $('#au-' + code); if (!box || box.hidden) return;
+  const runs = authorRuns(code);
+  box.innerHTML = runs.length ? runs.map(r => `<div class="aurow"><div class="auwho">${esc(r.who)}</div><div class="autext">${esc(r.text.replace(/\n+$/, ''))}</div></div>`).join('')
+    : '<p class="refline">此格尚無內容。</p>';
+}
+function toggleAuthors(code) { const box = $('#au-' + code); if (!box) return; box.hidden = !box.hidden; renderAuthors(code); }
+// 未填姓名不得編輯：以邀請碼進入者，點進任何填寫欄位時若尚未填寫姓名，移至姓名欄
+const nameSet = () => !!(lsGet(KEY + 'name') || '').trim();
+function needName(e) {
+  const el = e.target;
+  if (state.mode !== 'cloud' || readOnly() || nameSet() || !el || !el.dataset || !(el.dataset.k || el.dataset.merge) || !(el.tagName === 'TEXTAREA' || (el.tagName === 'INPUT' && el.type === 'text'))) return false;
+  const n = $('#in-name'); if (!n) return false;
+  el.blur(); n.classList.add('need');
+  if (!$('#need-msg')) n.insertAdjacentHTML('afterend', '<span class="needmsg" id="need-msg">請先填寫您的姓名，再開始編輯；各段內容將標示撰寫者。</span>');
+  n.scrollIntoView({ block: 'center' }); n.focus();
+  return true;
+}
 // ---------- 同時編輯之保護（1151230）----------
 // 第一層：佔用提示。點進某格即於 lk.<格> 記下佔用者；他人畫面上該格暫時唯讀，對方離開或三分鐘未輸入即放開。
 // 第二層：存檔前比對。base 記下本機最後一次與雲端一致之內容；存檔時雲端已被他人改過者，不覆蓋，改為合併，並將雙方版本存入歷史版本。
@@ -1010,7 +1102,7 @@ function applyRemote(d) {
   const nd = normalize(d);
   takeLocks(d);
   const stChanged = nd.status !== state.data.status;
-  state.data.rv = nd.rv; state.data.rd = nd.rd; state.data.status = nd.status;
+  state.data.rv = nd.rv; state.data.rd = nd.rd; state.data.status = nd.status; state.data.fa = nd.fa;
   CODES.forEach(k => {
     state.data.fm[k] = nd.fm[k];
     state.data.c[k] = nd.c[k];
@@ -1096,6 +1188,7 @@ async function pushCloud(path, value, t) {
           cf = { theirs: remote, by: (m && ((rd.fm || {})[m[1]] || {}).by) || '其他成員', out: mg.text, kind: mg.kind };
           u[path] = mg.text;
         }
+        if (AU_RE.test(path)) u['fa.' + lockKey(path)] = attrNext((rd.fa || {})[lockKey(path)], remote, u[path], editorName());
         tx.update(ref, u);
       });
     } else await fs.updateDoc(ref, upd);
@@ -1297,8 +1390,8 @@ function hcFieldHTML(g, f) {
   return `<div class="dfield" id="card-${key}">
     <label class="sub-h" for="f-${key}">階段${ZH[st - 1]}｜${esc(label)}</label>
     <textarea id="f-${key}" data-k="hc.${g}.${f}">${esc(v)}</textarea>
-    <div class="ft"><span class="fm" id="fm-${key}"></span>${cloud ? `<button class="linkbtn" type="button" data-hist="${key}">歷史版本</button>` : ''}<span class="count" id="cnt-${key}">${v.length} 字</span></div>
-    ${cloud ? `<div class="hist" id="hist-${key}" hidden></div>` : ''}
+    <div class="ft"><span class="fm" id="fm-${key}"></span>${cloud ? `<button class="linkbtn" type="button" data-hist="${key}">歷史版本</button><button class="linkbtn" type="button" data-au="${key}">顯示作者</button>` : ''}<span class="count" id="cnt-${key}">${v.length} 字</span></div>
+    ${cloud ? `<div class="hist" id="hist-${key}" hidden></div><div class="au" id="au-${key}" hidden></div>` : ''}
     ${cmBoxHTML(key)}
   </div>`;
 }
@@ -1515,8 +1608,8 @@ function dfieldHTML(id, f, extra) {
     <div class="first cite-h">本格之建議應有所依據：請按下方「插入引用」標示所依據之文獻、國內外臨床指引或評估量表；尚無文獻依據者，請插入「本會專家共識」。</div>
     <textarea id="f-${key}" data-k="dz.${id}.${f}">${esc(v)}</textarea>
     <div class="cites" id="ct-${key}"></div>
-    <div class="ft"><button class="linkbtn citebtn" type="button" data-cite="${key}">插入引用</button><span class="fm" id="fm-${key}"></span>${cloud ? `<button class="linkbtn" type="button" data-hist="${key}">歷史版本</button>` : ''}<span class="count" id="cnt-${key}">${v.length} 字</span></div>
-    ${cloud ? `<div class="hist" id="hist-${key}" hidden></div>` : ''}
+    <div class="ft"><button class="linkbtn citebtn" type="button" data-cite="${key}">插入引用</button><span class="fm" id="fm-${key}"></span>${cloud ? `<button class="linkbtn" type="button" data-hist="${key}">歷史版本</button><button class="linkbtn" type="button" data-au="${key}">顯示作者</button>` : ''}<span class="count" id="cnt-${key}">${v.length} 字</span></div>
+    ${cloud ? `<div class="hist" id="hist-${key}" hidden></div><div class="au" id="au-${key}" hidden></div>` : ''}
     ${cm}
   </div>`;
 }
@@ -1549,8 +1642,8 @@ function cfieldHTML(k) {
     <div class="first cite-h">本格之建議應有所依據：請按下方「插入引用」標示所依據之文獻、國內外臨床指引或評估量表；尚無文獻依據者，請插入「本會專家共識」。</div>
     <textarea id="f-${k}" data-k="f.${k}">${esc(v)}</textarea>
     <div class="cites" id="ct-${k}"></div>
-    <div class="ft"><button class="linkbtn citebtn" type="button" data-cite="${k}">插入引用</button><span class="fm" id="fm-${k}"></span>${cloud ? `<button class="linkbtn" type="button" data-hist="${k}">歷史版本</button>` : ''}<span class="count" id="cnt-${k}">${v.length} 字</span></div>
-    ${cloud ? `<div class="hist" id="hist-${k}" hidden></div>` : ''}
+    <div class="ft"><button class="linkbtn citebtn" type="button" data-cite="${k}">插入引用</button><span class="fm" id="fm-${k}"></span>${cloud ? `<button class="linkbtn" type="button" data-hist="${k}">歷史版本</button><button class="linkbtn" type="button" data-au="${k}">顯示作者</button>` : ''}<span class="count" id="cnt-${k}">${v.length} 字</span></div>
+    ${cloud ? `<div class="hist" id="hist-${k}" hidden></div><div class="au" id="au-${k}" hidden></div>` : ''}
     ${cm}
   </div>`;
 }
@@ -1739,6 +1832,8 @@ function showFm(k) {
   const el = $('#fm-' + k); if (!el) return;
   const m = state.data.fm[k];
   let t = m && m.at ? `最後由 ${m.by || '未具名'} 於 ${when(m.at)} 修改` : '', warn = remoteWaiting.has(k);
+  { const au = state.mode === 'cloud' ? authorsOf(k) : []; if (t && au.length > 1) t += '｜撰寫者：' + au.join('、'); }
+  renderAuthors(k);
   if (warn) t = '其他成員剛更新此格；離開此格後即顯示最新內容';
   const ta = $('#f-' + k), lockable = ta && ta.dataset.k && state.mode === 'cloud' && !readOnly(), L = lockable ? lockOf(ta.dataset.k) : null;
   if (lockable && L && !ta.classList.contains('locked')) { ta.readOnly = true; ta.classList.add('locked'); if (myLock === lockKey(ta.dataset.k)) myLock = null; if (document.activeElement === ta) ta.blur(); }
@@ -1785,8 +1880,8 @@ function fillHTML(k, prof) {
     ${F.stage === 2 || F.stage === 3 ? '<div class="first cite-h">本格之建議應有所依據：請按下方「插入引用」標示所依據之文獻、國內外臨床指引或評估量表；尚無文獻依據者，請插入「本會專家共識」。</div>' : ''}
     <textarea id="f-${k}" data-k="f.${k}">${esc(v)}</textarea>
     <div class="cites" id="ct-${k}"></div>
-    <div class="ft"><button class="linkbtn citebtn" type="button" data-cite="${k}">插入引用</button><span class="fm" id="fm-${k}"></span>${cloud ? `<button class="linkbtn" type="button" data-hist="${k}">歷史版本</button>` : ''}<span class="count" id="cnt-${k}">${v.length} 字</span></div>
-    ${cloud ? `<div class="hist" id="hist-${k}" hidden></div>` : ''}
+    <div class="ft"><button class="linkbtn citebtn" type="button" data-cite="${k}">插入引用</button><span class="fm" id="fm-${k}"></span>${cloud ? `<button class="linkbtn" type="button" data-hist="${k}">歷史版本</button><button class="linkbtn" type="button" data-au="${k}">顯示作者</button>` : ''}<span class="count" id="cnt-${k}">${v.length} 字</span></div>
+    ${cloud ? `<div class="hist" id="hist-${k}" hidden></div><div class="au" id="au-${k}" hidden></div>` : ''}
     ${cm}
   </div>`;
 }
@@ -1807,8 +1902,8 @@ function caseHTML(k, i) {
     <label class="deid"><input type="checkbox" data-k="x.${k}.d"${c.d === 'y' ? ' checked' : ''}>本案例已去識別化（未勾選者不列入手冊）</label>
     <div class="res"><span>本案套用本指引：</span>${radio('ok', '可順利處理')}${radio('hard', '仍有困難')}<small>（本項與下方回饋供修訂指引之用，不列入手冊）</small></div>
     <div class="fb"><label for="fb-${k}">對本指引之回饋（不列入手冊）：如有困境，卡在哪裡、為什麼；依本指引處理與過去作法有何不同；本案例顯示指引不足或需細化之處</label><textarea id="fb-${k}" data-k="x.${k}.fb">${esc(c.fb)}</textarea></div>
-    <div class="ft"><span class="fm" id="fm-${k}"></span>${cloud ? `<button class="linkbtn" type="button" data-hist="${k}">歷史版本</button>` : ''}<span class="count" id="cnt-${k}">${(c.b || '').length} 字</span></div>
-    ${cloud ? `<div class="hist" id="hist-${k}" hidden></div>` : ''}
+    <div class="ft"><span class="fm" id="fm-${k}"></span>${cloud ? `<button class="linkbtn" type="button" data-hist="${k}">歷史版本</button><button class="linkbtn" type="button" data-au="${k}">顯示作者</button>` : ''}<span class="count" id="cnt-${k}">${(c.b || '').length} 字</span></div>
+    ${cloud ? `<div class="hist" id="hist-${k}" hidden></div><div class="au" id="au-${k}" hidden></div>` : ''}
     ${cm}
   </div>`;
 }
@@ -2248,7 +2343,7 @@ function updateProgress() {
 }
 function onInput(e) {
   const el = e.target;
-  if (el.id === 'in-name') { lsSet(KEY + 'name', el.value.trim()); return; }
+  if (el.id === 'in-name') { lsSet(KEY + 'name', el.value.trim()); if (el.value.trim()) { el.classList.remove('need'); const nm = $('#need-msg'); if (nm) nm.remove(); } return; }
   if (el.dataset && el.dataset.merge) { dzMerge(el.dataset.merge, el.value, el); return; }
   if (el.dataset && el.dataset.rd) { clearTimeout(el._t); el._t = setTimeout(() => rdSave(el.dataset.rd, el.value), 1200); return; }
   if (readOnly()) return;
@@ -2706,7 +2801,7 @@ function init() {
   main.addEventListener('toggle', e => { const d = e.target; if (d.classList && d.classList.contains('dz') && d.id) { if (d.open) DZ_OPEN.add(d.id); else DZ_OPEN.delete(d.id); } }, true);
   main.addEventListener('input', onInput);
   main.addEventListener('focusout', onBlur);
-  main.addEventListener('focusin', onFocusLock);
+  main.addEventListener('focusin', e => { if (!needName(e)) onFocusLock(e); });
   main.addEventListener('focusout', e => { const k = lockCell(e.target); if (k) dropLock(k); });
   window.addEventListener('pagehide', () => { if (myLock) dropLock(myLock); });
   setInterval(refreshLocks, 15000);
@@ -2743,6 +2838,7 @@ function init() {
     } else if (t.id === 'btn-leave') { flushAll(); if (myLock) dropLock(myLock); lsDel(KEY + 'token'); lsDel(KEY + 'tokenName'); history.replaceState(null, '', location.pathname); renderLanding(); setStatus('已離開'); }
     else if (t.id === 'btn-back-admin' || t.id === 'btn-refresh') renderAdmin();
     else if (t.id === 'btn-signout') adminSignOut();
+    else if (t.dataset.au) toggleAuthors(t.dataset.au);
     else if (t.dataset.hist) { const box = $('#hist-' + t.dataset.hist); if (box && !box.hidden) box.hidden = true; else loadHistory(t.dataset.hist); }
     else if (t.dataset.restore) { const [c, i] = t.dataset.restore.split(':'); restoreHistory(c, +i); }
     else if (t.dataset.create) createInvite(t.dataset.create);
