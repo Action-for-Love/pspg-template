@@ -202,6 +202,80 @@ table.t.admin tr.testrow td { background: #fffaf6; }
 .aurow:last-child { border-bottom: 0; padding-bottom: 0; }
 .auwho { font-size: 13.5px; color: var(--muted); font-weight: 500; }
 .autext { font-size: 15px; white-space: pre-wrap; overflow-wrap: anywhere; }
+/* ---- 1160102 同仁試用意見改版 ---- */
+.fill textarea[id^="f-"] { width: calc(100% - 44px); margin: 12px 22px 14px; border: 1.5px solid #cdc6c2; border-radius: 10px; padding: 14px 16px; transition: border-color .15s, box-shadow .15s; }
+.fill textarea[id^="f-"]:hover { border-color: #e9a3a9; }
+.fill textarea[id^="f-"]:focus { border-color: var(--coral); box-shadow: 0 0 0 3px var(--coral-soft); }
+.fill textarea[id^="f-"]::placeholder { color: #b9b1ad; }
+.readblk { margin-top: 32px; background: #eeebe9; border-radius: 16px; padding: 16px 18px 18px; }
+.readblk ul { margin: 0; padding-left: 1.2em; }
+.readblk li { margin-bottom: 10px; font-size: 16.5px; line-height: 1.85; }
+.readblk > .refline { margin: 10px 4px 0; }
+.fillblk { margin-top: 20px; background: #fff; border: 2px solid var(--coral-line); border-radius: 16px; padding: 16px 18px 22px; }
+.blk-h { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; font-family: var(--serif); font-size: 19px; color: var(--ink-2); }
+.blk-h b { font-family: var(--sans); font-size: 14px; font-weight: 700; padding: 1px 12px; border-radius: 999px; background: var(--ink-2); color: #fff; letter-spacing: .1em; }
+.fillblk > .blk-h b { background: var(--coral); }
+.blk-h small { font-family: var(--sans); font-size: 14px; color: var(--muted); }
+.fillblk .fill { margin-top: 18px; }
+.fillblk > .first { margin: 12px 4px 0; }
+details.bg { background: var(--paper); border: 1px solid var(--line); border-radius: 10px; margin-top: 8px; }
+details.bg > summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: 10px; padding: 11px 16px; margin: 0; font-family: var(--serif); font-size: 17px; color: var(--ink-2); }
+details.bg > summary::-webkit-details-marker { display: none; }
+details.bg > summary::after { content: ""; flex: none; width: 8px; height: 8px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg); transition: transform .2s; margin-left: 4px; }
+details.bg[open] > summary::after { transform: rotate(-135deg); }
+details.bg > summary small { margin-left: auto; font-family: var(--sans); font-size: 13.5px; color: var(--muted); white-space: nowrap; }
+details.bg > .bgin { padding: 0 20px 14px; }
+#nmpop { position: absolute; z-index: 60; width: min(380px, calc(100vw - 24px)); background: var(--paper); border: 1.5px solid var(--warn); border-radius: 12px; box-shadow: var(--shadow); padding: 12px 14px; font-size: 15px; }
+#nmpop label { display: block; color: var(--warn); font-weight: 500; margin-bottom: 8px; line-height: 1.6; }
+#nmpop .row { display: flex; gap: 8px; }
+#nmpop input { flex: 1; min-width: 0; border: 1px solid var(--line); border-radius: 8px; padding: 7px 12px; }
+.svbtn { border: 1px solid var(--coral-line); background: var(--paper); border-radius: 999px; padding: 1px 12px; font-size: 13.5px; cursor: pointer; color: var(--coral-ink); white-space: nowrap; }
+.svbtn:disabled { cursor: default; color: var(--muted); border-color: var(--line); }
+.svbtn.ok, .svbtn.ok:disabled { border-color: transparent; background: var(--ok-soft); color: var(--ok); }
+.svbtn.bad { border-color: var(--warn); background: var(--warn-soft); color: var(--warn); }
+.svmsg { flex: 1 1 100%; color: var(--warn); font-size: 13.5px; }
+.refs-act { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.refs-act .svbtn { margin-left: auto; }
+.wf { font-size: 12.5px; font-weight: 500; padding: 0 8px; border-radius: 999px; background: var(--soft); color: var(--muted); margin-left: 8px; white-space: nowrap; }
+.dl-row .no, .dl-head .no { color: var(--muted); font-size: 14px; text-align: right; font-variant-numeric: tabular-nums; }
+.dl-row.member { background: #fffaf6; }
+.dl-row.member .k { padding-left: 14px; }
+.dl-row.member > span:nth-child(3) { padding-left: 14px; }
+.dl-foot { padding: 10px 16px; font-size: 14.5px; color: var(--muted); background: var(--soft); line-height: 1.7; }
+ol.dzx { margin: 8px 0 0; padding-left: 1.5em; font-size: 16px; line-height: 1.85; color: #3e454d; max-width: 70ch; }
+ol.dzx li { margin-bottom: 8px; }
+ol.dzx li > b { display: block; font-weight: 600; color: var(--ink-2); }
+.kchips { display: flex; flex-wrap: wrap; gap: 6px 8px; margin-top: 6px; }
+.kchips span { font-size: 13.5px; padding: 1px 10px; border-radius: 999px; background: var(--soft); color: var(--ink-2); white-space: nowrap; }
+.kchips span i { font-style: normal; margin-left: 8px; color: var(--ok); }
+.kchips span.self i { color: var(--coral-ink); }
+.chint { display: block; margin-top: 2px; }
+.chint span { display: block; }
+.prn { margin-left: -12px; font-size: 13.5px; padding: 0 10px; border-radius: 999px; white-space: nowrap; }
+.prn.y { background: var(--ok-soft); color: var(--ok); }
+.prn.n { background: var(--warn-soft); color: var(--warn); }
+.prn:empty { display: none; }
+.refex { margin: 0; padding: 14px 22px 0; font-size: 14.5px; color: var(--muted); }
+.refs-list .r small { flex: none; min-width: 5.2em; font-size: 13px; color: var(--muted); white-space: nowrap; }
+.refs-list .r small.bad { color: var(--warn); font-weight: 500; }
+.refs-list .r small:empty { display: none; }
+.prog-wrap .bar { width: 120px; }
+.rail a .nv { margin-left: 8px; font-size: 12.5px; font-weight: 400; color: var(--faint); white-space: nowrap; }
+.rail a .nv.full { color: var(--ok); }
+#btn-next { font-size: 14px; margin-left: 4px; }
+#btn-next:disabled { color: var(--ok); text-decoration: none; cursor: default; }
+dialog.prechk { border: 0; border-radius: 16px; padding: 0; width: min(560px, calc(100vw - 24px)); max-height: min(82vh, 660px); box-shadow: var(--shadow); color: var(--ink); font-family: var(--sans); }
+dialog.prechk[open] { display: flex; flex-direction: column; }
+dialog.prechk::backdrop { background: rgba(40, 30, 28, .35); }
+.prechk .pc-h { padding: 18px 22px 8px; font-family: var(--serif); font-size: 21px; }
+.prechk .pc-list { padding: 0 22px; overflow: auto; }
+.prechk .pc-row { display: flex; gap: 10px; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 15.5px; line-height: 1.6; }
+.prechk .pc-row span { flex: 1; min-width: 0; }
+.prechk .pc-row small { display: block; color: var(--muted); font-size: 13.5px; }
+.prechk .pc-act { display: flex; justify-content: flex-end; gap: 10px; padding: 14px 22px 18px; }
+@media (max-width: 960px) { .rail a.active .nv { color: #fff; } .readblk, .fillblk { padding: 12px 10px 14px; margin-inline: -6px; } }
+@media (max-width: 760px) { .dl .dl-row { grid-template-columns: 26px minmax(0, 1fr); column-gap: 6px; } .dl .dl-row > .no { grid-row: 1 / span 3; text-align: left; } .dl .dl-row > :not(.no) { grid-column: 2; } .dl-head .no { display: none; } }
+body.ro .svbtn { display: none; }
 .whobar input.need { border-color: var(--warn); box-shadow: 0 0 0 2px var(--warn); }
 .whobar .needmsg { flex: 1 1 100%; color: var(--warn); font-weight: 500; }
 .hrow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; align-items: center; border-bottom: 1px solid var(--line); padding-bottom: 8px; }
@@ -236,7 +310,7 @@ table.t.admin tr.testrow td { background: #fffaf6; }
 .gq li { margin-bottom: 2px; }
 .first { margin: 10px 22px 0; padding-left: 10px; border-left: 3px solid var(--coral); font-size: 14.5px; color: var(--coral-ink); }
 .dl { margin-top: 14px; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--paper); }
-.dl-head, .dl-row { display: grid; grid-template-columns: 150px minmax(0, 1fr) 170px; gap: 10px; align-items: center; padding: 9px 16px; border-bottom: 1px solid var(--line); font-size: 15.5px; }
+.dl-head, .dl-row { display: grid; grid-template-columns: 34px 150px minmax(0, 1fr) 170px; gap: 10px; align-items: center; padding: 9px 16px; border-bottom: 1px solid var(--line); font-size: 15.5px; }
 .dl-head { background: var(--soft); font-size: 13.5px; color: var(--muted); font-weight: 500; }
 .dl-row:last-child { border-bottom: 0; }
 .dl-row .k { color: var(--muted); font-size: 14px; min-width: 0; }
@@ -496,7 +570,7 @@ code.tok { font-size: 12px; color: var(--muted); margin-right: 6px; }
   </div>
   <div class="statusbar" id="statusbar" hidden><div class="in">
     <span id="st-where"></span><span id="st-save"></span>
-    <span class="prog-wrap"><span id="st-prog"></span><span class="bar"><i id="st-bar"></i></span></span>
+    <span class="prog-wrap"><span id="st-prog"></span><span class="bar"><i id="st-bar"></i></span><button class="linkbtn" id="btn-next" type="button" hidden>下一個空格</button></span>
   </div></div>
 </header>
 
@@ -877,6 +951,7 @@ function saveLocal() {
     const ok = lsSet(KEY + state.socId, JSON.stringify({ meta: state.data.meta, f: state.data.f, refs: state.data.refs, x: state.data.x, dz: state.data.dz, hc: state.data.hc }));
     lsSet(KEY + 'last', state.socId);
     setStatus(ok ? '已存於本機瀏覽器 ' + hhmm() : '此瀏覽器無法自動儲存，請以「匯出草稿檔」保存');
+    SV.forEach((v, p) => { if (v.s === 'dirty') svSet(p, ok ? 'saved' : 'fail', '此瀏覽器無法自動儲存，請以「匯出草稿檔」保存'); });
   }, 400);
 }
 function setStatus(t) { const el = $('#st-save'); if (el) el.textContent = t; const lm = $('#landing-msg'); if (lm) lm.textContent = t; }
@@ -987,11 +1062,151 @@ const nameSet = () => !!(lsGet(KEY + 'name') || '').trim();
 function needName(e) {
   const el = e.target;
   if (state.mode !== 'cloud' || readOnly() || nameSet() || !el || !el.dataset || !(el.dataset.k || el.dataset.merge) || !(el.tagName === 'TEXTAREA' || (el.tagName === 'INPUT' && el.type === 'text'))) return false;
-  const n = $('#in-name'); if (!n) return false;
-  el.blur(); n.classList.add('need');
-  if (!$('#need-msg')) n.insertAdjacentHTML('afterend', '<span class="needmsg" id="need-msg">請先填寫您的姓名，再開始編輯；各段內容將標示撰寫者。</span>');
-  n.scrollIntoView({ block: 'center' }); n.focus();
+  if (!$('#in-name')) return false;
+  el.blur(); openNamePop(el);
   return true;
+}
+// 於正要填寫之欄位旁詢問姓名，不捲動頁面；填妥後回到該欄位（1160102）
+function closeNamePop() { const p = $('#nmpop'); if (p) p.remove(); }
+function openNamePop(el) {
+  closeNamePop();
+  const pop = document.createElement('div'); pop.id = 'nmpop'; pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-label', '填寫姓名');
+  pop.innerHTML = '<label for="nm-in">請先填寫您的姓名，再開始編輯；各段內容將標示撰寫者。</label><div class="row"><input type="text" id="nm-in" placeholder="例：王○○醫師"><button class="btn sm primary" type="button" id="nm-ok">開始填寫</button></div>';
+  document.body.appendChild(pop);
+  const r = el.getBoundingClientRect(), w = pop.offsetWidth, h = pop.offsetHeight, vw = document.documentElement.clientWidth;
+  const above = r.top - h - 8 > (window.innerWidth > 960 ? 160 : 100);
+  pop.style.left = Math.max(12, Math.min(r.left, vw - w - 12)) + window.scrollX + 'px';
+  pop.style.top = (above ? r.top - h - 8 : Math.min(r.bottom, r.top + 44) + 8) + window.scrollY + 'px';
+  const inp = pop.querySelector('#nm-in');
+  const ok = () => {
+    const v = inp.value.trim(); if (!v) { inp.focus(); return; }
+    lsSet(KEY + 'name', v);
+    const n = $('#in-name'); if (n) { n.value = v; n.classList.remove('need'); }
+    const nm = $('#need-msg'); if (nm) nm.remove();
+    closeNamePop();
+    if (document.body.contains(el)) { try { el.focus({ preventScroll: true }); } catch (x) { el.focus(); } }
+  };
+  pop.querySelector('#nm-ok').addEventListener('click', ok);
+  inp.addEventListener('keydown', ev => { if (ev.key === 'Enter' && !ev.isComposing && ev.keyCode !== 229) { ev.preventDefault(); ok(); } else if (ev.key === 'Escape') closeNamePop(); });
+  try { inp.focus({ preventScroll: true }); } catch (x) { inp.focus(); }
+}
+// ---------- 1160102 同仁試用意見改版 ----------
+// 各階段之填寫提醒：每階段只出現一次
+const HOWTO = n => '<div class="first">第一句請寫成完整建議句（例：「本會建議……」），將自動列入手冊之「本會建議一覽」；其後為說明。</div>' + (n === 2 || n === 3 ? '<div class="first cite-h">本格之建議應有所依據：請按下方「插入引用」標示所依據之文獻、國內外臨床指引或評估量表；尚無文獻依據者，請插入「本會專家共識」。</div>' : '');
+// 共通基準：依小標題分列，點哪列開哪列
+const bgN = items => items.filter(x => [LAW, INT, TABLE, REC].includes(x[1])).length; // 與「共 n 條」同一算法
+function bgRow(head, note, body, cls) { return `<details class="bg"><summary${cls ? ` class="${cls}"` : ''}>${head}<small>${note}</small></summary><div class="bgin">${body}</div></details>`; }
+function baseRows(groups, stage) {
+  let out = groups.map(g => bgRow(g.h ? esc(g.h) : '共通基準條文', bgN(g.items) + ' 條', groupsHTML([{ items: g.items }], true), g.h ? 'gh' : '')).join('');
+  if (hcStageField(stage)) {
+    const it = hcItems(stage);
+    out += bgRow(HC_TAG, it.length ? bgN(it) + ' 條' : '尚未列入', it.length ? `<ul>${it.map(([t, k, sx]) => `<li>${esc(t).replace(/\n/g, '<br>')}${tag(k, sx)}</li>`).join('')}</ul>` : '<p class="refline">由台灣安寧緩和醫學學會撰寫，經審定後列入。</p>', 'gh');
+  }
+  return out;
+}
+// 各格之儲存狀態：SV 以資料路徑為鍵（參考文獻為 'refs'）
+const SV = new Map();
+function svBtn(path) {
+  if (path === 'refs') return $('#sv-refs');
+  const ta = document.querySelector(`#main textarea[data-k="${path}"]`);
+  return ta && ta.id ? document.querySelector(`#main [data-sv="${ta.id.slice(2)}"]`) : null;
+}
+function svSet(path, st, msg) { SV.set(path, { s: st, at: hhmm(), msg: msg || '' }); svShow(path); }
+function svShow(path) {
+  const b = svBtn(path); if (!b) return;
+  const st = SV.get(path), old = b.nextElementSibling && b.nextElementSibling.classList.contains('svmsg') ? b.nextElementSibling : null;
+  if (old) old.remove();
+  if (!st || readOnly()) { b.hidden = true; return; }
+  b.hidden = false;
+  b.className = 'svbtn' + (st.s === 'saved' ? ' ok' : st.s === 'fail' ? ' bad' : '');
+  b.disabled = st.s === 'saving' || st.s === 'saved';
+  b.textContent = st.s === 'dirty' ? '儲存' : st.s === 'saving' ? '儲存中…' : st.s === 'saved' ? '已儲存 ' + st.at : '重新儲存';
+  if (st.s === 'fail' && st.msg) b.insertAdjacentHTML('afterend', `<span class="svmsg">${esc(st.msg)}</span>`);
+}
+function svClick(code) {
+  const ta = code === 'refs' ? null : $('#f-' + code), path = code === 'refs' ? 'refs' : ta && ta.dataset.k;
+  if (!path || readOnly()) return;
+  if (state.mode !== 'cloud') { saveLocal(); return; }
+  if (!pending.has(path)) { if (path === 'refs') queueCloud('refs', null); else queueCloud(path, str(getPath(state.data, path))); }
+  flushCloud(path);
+}
+// 案例：標出目前是否列入手冊
+function casePrNote(k) {
+  const el = $('#prn-' + k); if (!el) return;
+  const f = caseFilled(k), p = casePrinted(k);
+  el.textContent = !f ? '' : p ? '目前：列入手冊' : '目前：不列入手冊';
+  el.className = 'prn' + (!f ? '' : p ? ' y' : ' n');
+}
+// 參考文獻：各筆被幾格引用
+function renderRefCounts() {
+  if (!state.data || !$('#refs-list')) return;
+  const cnt = {};
+  citeTexts().forEach(t => new Set(citeNums(t)).forEach(n => { cnt[n] = (cnt[n] || 0) + 1; }));
+  state.data.refs.forEach((r, i) => {
+    const el = $('#rc-' + i); if (!el) return;
+    const c = cnt[i + 1] || 0, has = !!(r || '').trim();
+    el.textContent = c && !has ? '內容待補' : c ? `${c} 格引用` : has ? '尚未引用' : '';
+    el.className = c && !has ? 'bad' : '';
+  });
+}
+// 前往某一欄位：切回填寫頁、展開所在之卡片、捲至該處並讓游標進入
+let lastFocusId = '';
+function goCell(id) {
+  if (state.view !== 'edit') setView('edit');
+  const el = document.getElementById(id); if (!el) return false;
+  for (let d = el.closest('details'); d; d = d.parentElement && d.parentElement.closest('details')) d.open = true;
+  el.scrollIntoView({ block: 'center' });
+  try { el.focus({ preventScroll: true }); } catch (x) { el.focus(); }
+  lastFocusId = id;
+  return true;
+}
+function nextBtnState() {
+  const nb = $('#btn-next'); if (!nb) return;
+  if (!state.data || state.view !== 'edit' || readOnly()) { nb.hidden = true; return; }
+  const it = progressItems(), left = it.filter(x => !x[1]).length;
+  nb.hidden = false; nb.disabled = !left; nb.textContent = left ? '下一個空格' : '全部填完';
+}
+function nextEmpty() {
+  const els = progressItems().filter(x => !x[1]).map(x => document.getElementById('f-' + x[2])).filter(Boolean);
+  if (!els.length) return;
+  els.sort((a, b) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING) ? -1 : 1);
+  const box = el => el.closest('details:not([open])') || el, line = window.innerWidth > 960 ? 170 : 90;
+  const last = lastFocusId && document.getElementById(lastFocusId), lr = last && box(last).getBoundingClientRect();
+  let next = null;
+  if (last && lr.bottom > line && lr.top < window.innerHeight) next = els.find(el => el !== last && (last.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING));
+  else next = els.find(el => box(el).getBoundingClientRect().top > line);
+  goCell((next || els[0]).id);
+}
+// 列印前檢查：尚未填寫之格、未勾選去識別化之案例、已引用而無內容之文獻
+function printNow() { renderHandbook(); setView('book'); setTimeout(() => window.print(), 100); }
+function printProblems() {
+  const out = [], prof = profile(socOf(state.socId)), { cards } = dzEntries(), vis = visibleCases();
+  progressItems().filter(x => !x[1]).forEach(x => {
+    const m = x[2].match(/^(.+)_([abc])$/), e = !FILLS[x[2]] && m ? cards.find(c => c.id === m[1]) : null;
+    out.push({ id: 'f-' + x[2], t: FILLS[x[2]] ? `【${codeOf(x[2])}】${fillLabel(x[2], prof)}` : `【${dzCode(m[2])}】${e ? dzName(e) : ''}`, s: '尚未填寫' });
+  });
+  caseKeys().filter(k => caseFilled(k) && !casePrinted(k)).forEach(k => { const i = vis.indexOf(k); out.push({ id: 'f-' + k, t: `案例${i >= 0 ? zh(i + 1) : ''}　${(state.data.x[k].t || '').trim() || '（未命名）'}`, s: '未勾選「已去識別化」，不列入手冊' }); });
+  citeMissing().forEach(n => out.push({ id: 'ref-' + (n - 1), t: `參考文獻第 ${n} 筆`, s: '內文已引用，尚無內容' }));
+  return out;
+}
+function openPrintCheck() {
+  if (!state.data) return;
+  const ps = readOnly() ? [] : printProblems();
+  let dlg = $('#prechk');
+  if (!ps.length || !window.HTMLDialogElement) { printNow(); return; }
+  if (!dlg) {
+    dlg = document.createElement('dialog'); dlg.id = 'prechk'; dlg.className = 'prechk'; document.body.appendChild(dlg);
+    dlg.addEventListener('click', e => {
+      const b = e.target.closest('button');
+      if (!b) { if (e.target === dlg) dlg.close(); return; }
+      if (b.dataset.go) { dlg._went = true; dlg.close(); goCell(b.dataset.go); }
+      else if (b.dataset.pc === 'print') { dlg._went = true; dlg.close(); printNow(); }
+      else dlg.close();
+    });
+    dlg.addEventListener('close', () => { if (!dlg._went) $('#btn-print').focus(); dlg._went = false; });
+  }
+  dlg.innerHTML = `<div class="pc-h">列印前確認：尚有 ${ps.length} 處</div><div class="pc-list">${ps.map(p => `<div class="pc-row"><span>${esc(p.t)}<small>${esc(p.s)}</small></span><button class="linkbtn" type="button" data-go="${p.id}">前往</button></div>`).join('')}</div><div class="pc-act"><button class="btn sm" type="button" data-pc="no">先不列印</button><button class="btn sm primary" type="button" data-pc="print">照樣列印</button></div>`;
+  dlg.showModal();
 }
 // ---------- 同時編輯之保護（1151230）----------
 // 第一層：佔用提示。點進某格即於 lk.<格> 記下佔用者；他人畫面上該格暫時唯讀，對方離開或三分鐘未輸入即放開。
@@ -1168,6 +1383,7 @@ function flushCloud(path) {
 }
 async function pushCloud(path, value, t) {
   if (path === 'refs') return pushRefs(t);
+  svSet(path, 'saving');
   const token = state.token, isText = TEXT_RE.test(path) && typeof value === 'string';
   try {
     const { fs, db } = await fb();
@@ -1195,6 +1411,7 @@ async function pushCloud(path, value, t) {
     if (state.token !== token) return;
     const newer = pending.get(path) !== t; // 存檔期間本機又有新的輸入
     if (!newer) pending.delete(path);
+    svSet(path, newer ? 'dirty' : 'saved');
     if (cf && cfBy.has(path) && cf.by === editorName()) cf.by = cfBy.get(path);
     if (cf && newer) cfBy.set(path, cf.by); else cfBy.delete(path);
     if (isText) base.set(path, cf && !newer ? cf.out : value);
@@ -1224,6 +1441,7 @@ async function pushCloud(path, value, t) {
       const t2 = setTimeout(() => { if (state.token === token && state.mode === 'cloud') pushCloud(path, str(getPath(state.data, path)), t2); }, 8000);
       pending.set(path, t2); // 連線恢復前每 8 秒重試
     }
+    if (state.token === token) svSet(path, 'fail', '儲存失敗：' + errText(e) + (pending.get(path) !== t ? '。內容仍在畫面上，連線恢復後會自動重試' : '。內容仍在畫面上，請按「重新儲存」或匯出草稿檔'));
   }
 }
 const lastHist = {};
@@ -1390,7 +1608,7 @@ function hcFieldHTML(g, f) {
   return `<div class="dfield" id="card-${key}">
     <label class="sub-h" for="f-${key}">階段${ZH[st - 1]}｜${esc(label)}</label>
     <textarea id="f-${key}" data-k="hc.${g}.${f}">${esc(v)}</textarea>
-    <div class="ft"><span class="fm" id="fm-${key}"></span>${cloud ? `<button class="linkbtn" type="button" data-hist="${key}">歷史版本</button><button class="linkbtn" type="button" data-au="${key}">顯示作者</button>` : ''}<span class="count" id="cnt-${key}">${v.length} 字</span></div>
+    <div class="ft"><span class="fm" id="fm-${key}"></span>${cloud ? `<button class="linkbtn" type="button" data-hist="${key}">歷史版本</button><button class="linkbtn" type="button" data-au="${key}">顯示作者</button>` : ''}<span class="count" id="cnt-${key}">${v.length} 字</span><button class="svbtn" type="button" data-sv="${key}" hidden></button></div>
     ${cloud ? `<div class="hist" id="hist-${key}" hidden></div><div class="au" id="au-${key}" hidden></div>` : ''}
     ${cmBoxHTML(key)}
   </div>`;
@@ -1559,7 +1777,8 @@ function dzEntries() {
   // 併入之群組須仍存在，否則視為未合併（1151206）
   const live = id => { const m = (dz[id] || {}).m; return m && /^G\d+$/.test(m) && dz[m] ? m : ''; };
   // 研發小組新增之第一款疾病亦得併入群組（1151206）
-  const selfs = Object.keys(dz).filter(id => /^S\d+$/.test(id)).sort(byNum).map(id => {
+  // 未填名稱且無內容之自列疾病不產生卡片（1160102）
+  const selfs = Object.keys(dz).filter(id => /^S\d+$/.test(id) && dz[id] && ((dz[id].n || '').trim() || ['a', 'b', 'c'].some(f => (dz[id][f] || '').trim()))).sort(byNum).map(id => {
     const e = dz[id], k = e.k || SELF_KINDS[0];
     return { id, t: 'self', n: e.n || '', k: k === SELF_KINDS[1] ? '情境' : k, lg: k === SELF_KINDS[0] ? ['k1'] : [] };
   });
@@ -1604,11 +1823,9 @@ function dfieldHTML(id, f, extra) {
   return `<div class="dfield" id="card-${key}">
     <label class="sub-h" for="f-${key}">【${code}】${esc(label)}${desc ? `<small>${esc(desc)}</small>` : ''}</label>
     <div class="gq"><div class="gq-h">以下問題僅供參考，研發小組得自行決定是否採用：</div><ol>${(extra || []).concat(GQ_DZ[f]).map(q => `<li>${esc(q)}</li>`).join('')}</ol></div>
-    <div class="first">第一句請寫成完整建議句（例：「本會建議……」），將自動列入手冊之「本會建議一覽」；其後為說明。</div>
-    <div class="first cite-h">本格之建議應有所依據：請按下方「插入引用」標示所依據之文獻、國內外臨床指引或評估量表；尚無文獻依據者，請插入「本會專家共識」。</div>
-    <textarea id="f-${key}" data-k="dz.${id}.${f}">${esc(v)}</textarea>
+    <textarea id="f-${key}" data-k="dz.${id}.${f}" placeholder="本會建議……">${esc(v)}</textarea>
     <div class="cites" id="ct-${key}"></div>
-    <div class="ft"><button class="linkbtn citebtn" type="button" data-cite="${key}">插入引用</button><span class="fm" id="fm-${key}"></span>${cloud ? `<button class="linkbtn" type="button" data-hist="${key}">歷史版本</button><button class="linkbtn" type="button" data-au="${key}">顯示作者</button>` : ''}<span class="count" id="cnt-${key}">${v.length} 字</span></div>
+    <div class="ft"><button class="linkbtn citebtn" type="button" data-cite="${key}">插入引用</button><span class="fm" id="fm-${key}"></span>${cloud ? `<button class="linkbtn" type="button" data-hist="${key}">歷史版本</button><button class="linkbtn" type="button" data-au="${key}">顯示作者</button>` : ''}<span class="count" id="cnt-${key}">${v.length} 字</span><button class="svbtn" type="button" data-sv="${key}" hidden></button></div>
     ${cloud ? `<div class="hist" id="hist-${key}" hidden></div><div class="au" id="au-${key}" hidden></div>` : ''}
     ${cm}
   </div>`;
@@ -1638,11 +1855,9 @@ function cfieldHTML(k) {
   return `<div class="dfield" id="card-${k}">
     <label class="sub-h" for="f-${k}">【${codeOf(k)}】${esc(F.label)}</label>
     <div class="gq"><div class="gq-h">以下問題僅供參考，研發小組得自行決定是否採用：</div><ol>${(GQ[k] || []).map(q => `<li>${esc(q)}</li>`).join('')}</ol></div>
-    <div class="first">第一句請寫成完整建議句（例：「本會建議……」），將自動列入手冊之「本會建議一覽」；其後為說明。</div>
-    <div class="first cite-h">本格之建議應有所依據：請按下方「插入引用」標示所依據之文獻、國內外臨床指引或評估量表；尚無文獻依據者，請插入「本會專家共識」。</div>
-    <textarea id="f-${k}" data-k="f.${k}">${esc(v)}</textarea>
+    <textarea id="f-${k}" data-k="f.${k}" placeholder="本會建議……">${esc(v)}</textarea>
     <div class="cites" id="ct-${k}"></div>
-    <div class="ft"><button class="linkbtn citebtn" type="button" data-cite="${k}">插入引用</button><span class="fm" id="fm-${k}"></span>${cloud ? `<button class="linkbtn" type="button" data-hist="${k}">歷史版本</button><button class="linkbtn" type="button" data-au="${k}">顯示作者</button>` : ''}<span class="count" id="cnt-${k}">${v.length} 字</span></div>
+    <div class="ft"><button class="linkbtn citebtn" type="button" data-cite="${k}">插入引用</button><span class="fm" id="fm-${k}"></span>${cloud ? `<button class="linkbtn" type="button" data-hist="${k}">歷史版本</button><button class="linkbtn" type="button" data-au="${k}">顯示作者</button>` : ''}<span class="count" id="cnt-${k}">${v.length} 字</span><button class="svbtn" type="button" data-sv="${k}" hidden></button></div>
     ${cloud ? `<div class="hist" id="hist-${k}" hidden></div><div class="au" id="au-${k}" hidden></div>` : ''}
     ${cm}
   </div>`;
@@ -1663,23 +1878,49 @@ function dzStageHTML(n, prof) {
   const ref3 = `<details class="ref-dx"><summary>本會於階段三可擔任確診之款別與疾病（共 ${prof.diag.length} 項，本模板預設）</summary>${diagTable(prof)}</details>`;
   return `<p class="lead" style="font-size:16px">以下各卡上方之法定或公告條件由本模板預設，點開可閱讀；研發小組填寫本專科對各疾病之操作方式。</p>${ref3}` + commonCardHTML(['3A'], prof) + cards.map(e => dzCardHTML(e, 3)).join('');
 }
+function dzCountHTML() {
+  const { cards } = dzEntries();
+  return `依此清單產生之疾病卡：${cards.length} 張${cards.length ? '（' + cards.map(c => esc(dzName(c))).join('、') + '）' : ''}`;
+}
 function dzListHTML(prof) {
-  const { auto, cards } = dzEntries(), dz = state.data.dz;
-  const groups = cards.filter(c => c.t === 'group');
+  const { cards } = dzEntries(), dz = state.data.dz, hosp = isHospice();
   const allGroups = Object.keys(dz).filter(id => /^G\d+$/.test(id)).sort(byNum);
   const tagH = t => `<span class="tagp ${DZ_TAG[t][1]}">${DZ_TAG[t][0]}</span>`;
   const liveM = id => { const m = (dz[id] || {}).m || ''; return m && dz[m] ? m : ''; };
   const mergeSel = (id, m) => `<select data-merge="${id}" aria-label="合併至群組"><option value="">（不合併）</option>${allGroups.map(g => `<option value="${g}"${m === g ? ' selected' : ''}>併入：${esc(dz[g].n || '未命名群組')}</option>`).join('')}<option value="__new">＋併入新群組…</option></select>`;
-  const autoRow = a => { const m = liveM(a.id); return `<div class="dl-row${m ? ' merged' : ''}"><span class="k">${esc(a.k)}</span><span>${esc(a.n)}${tagH('auto')}</span><span class="act">${mergeSel(a.id, m)}</span></div>`; };
-  const groupRow = g => `<div class="dl-row grp"><span class="k">${esc(g.k)}</span><span><input type="text" data-k="dz.${g.id}.n" value="${esc(dz[g.id].n || '')}" placeholder="群組名稱" aria-label="群組名稱">${tagH('group')}<small class="mem">包括：${g.mem.map(m => esc(dzName(m))).join('、')}</small></span><span class="act"><button class="linkbtn" type="button" data-ungroup="${g.id}">解散</button></span></div>`;
-  const selfRow = s => { const m = liveM(s.id); return `<div class="dl-row${m ? ' merged' : ''}"><span class="k">第一款　末期病人</span><span><input type="text" data-k="dz.${s.id}.n" value="${esc(dz[s.id].n || '')}" placeholder="疾病名稱（例：心衰竭）" aria-label="疾病名稱">${tagH('self')} <button class="linkbtn" type="button" data-delself="${s.id}">刪除</button></span><span class="act">${mergeSel(s.id, m)}</span></div>`; };
+  const row = (no, cls, k, mid, act) => `<div class="dl-row${cls}"><span class="no">${no}</span><span class="k">${k}</span><span>${mid}</span><span class="act">${act}</span></div>`;
+  const K1 = '第一款　末期病人';
+  const autoMid = a => `${esc(a.n)}${tagH('auto')}`;
+  const selfMid = (id, note) => `<input type="text" data-k="dz.${id}.n" value="${esc(dz[id].n || '')}" placeholder="疾病名稱（例：心衰竭）" aria-label="疾病名稱">${tagH('self')} <button class="linkbtn" type="button" data-delself="${id}">刪除</button>${note ? `<small class="mem">${note}</small>` : ''}`;
+  const shown = new Set(); let no = 0;
+  // 依款別排列，與階段二、三疾病卡之順序相同；群組為一列，其成員列於下方（1160102）
+  const rows = cards.map(c => {
+    no++;
+    if (c.t === 'group') {
+      c.mem.forEach(m => shown.add(m.id));
+      return row(no, ' grp', esc(c.k), `<input type="text" data-k="dz.${c.id}.n" value="${esc(dz[c.id].n || '')}" placeholder="群組名稱" aria-label="群組名稱">${tagH('group')}<small class="mem">合併下列 ${c.mem.length} 種疾病，共用一張疾病卡</small>`, `<button class="linkbtn" type="button" data-ungroup="${c.id}">解散群組</button>`)
+        + c.mem.map(m => row('', ' member', m.t === 'self' ? K1 : esc(m.k), m.t === 'self' ? selfMid(m.id) : autoMid(m), mergeSel(m.id, c.id))).join('');
+    }
+    shown.add(c.id);
+    return c.t === 'self' ? row(no, '', K1, selfMid(c.id), mergeSel(c.id, '')) : row(no, '', esc(c.k), autoMid(c), mergeSel(c.id, ''));
+  }).join('');
   const selfIds = Object.keys(dz).filter(id => /^S\d+$/.test(id)).sort(byNum).map(id => ({ id }));
+  const blank = selfIds.filter(x => !shown.has(x.id)).map(x => row('', '', K1, selfMid(x.id, '填寫名稱後才會產生卡片'), mergeSel(x.id, liveM(x.id)))).join('');
+  const kinds = dzAuto(prof), k5 = kinds.filter(a => /^A5_/.test(a.id)).length;
+  const chips = `<div class="kchips"><span class="self">${K1}<i>自己列</i></span>${kinds.filter(a => !/^A5_/.test(a.id)).map(a => `<span>${esc(a.k)}<i>已預設</i></span>`).join('')}${k5 ? `<span>第五款　公告疾病 ${k5} 種<i>已預設</i></span>` : ''}</div>`;
+  const exp = hosp
+    ? [['這張清單的用途', '下列為本會得擔任確診之疾病；階段三「確診方」之疾病卡依此清單產生。']]
+    : [['這張清單的用途', '下列為本專科病人可能符合病主法臨床條件之疾病；階段二、三之疾病卡依此清單產生。'], ['哪些要自己列', '第二至五款由本模板依上表預設；第一款（末期病人）由研發小組自列本專科可能進展至末期之疾病。' + chips]];
+  exp.push(['「末期」的意思', '疾病名稱中之「末期」（如末期腎臟病、末期心衰竭），不當然等同《安寧緩和醫療條例》所定之末期病人。'],
+    ['可以合併', '病程與處理相近者，研發小組得合併為一組。'],
+    ['排列順序', `清單依款別排列；${hosp ? '階段三' : '階段二、三'}之疾病卡依同一順序產生。`]);
   return `<h3>本會病主相關疾病</h3>
-    <p class="lead" style="font-size:16px;margin-top:6px">${isHospice() ? '下列為本會得擔任確診之疾病；階段三「確診方」之疾病卡依此清單產生。' : '下列為本專科病人可能符合病主法臨床條件之疾病；階段二、三之疾病卡依此清單產生。第二至五款由本模板依上表預設；第一款（末期病人）由研發小組自列本專科可能進展至末期之疾病。'}<br>疾病名稱中之「末期」（如末期腎臟病、末期心衰竭），不當然等同《安寧緩和醫療條例》所定之末期病人。<br>病程與處理相近者，研發小組得合併為一組。</p>
-    <div class="dl"><div class="dl-head"><span>對應臨床條件</span><span>疾病</span><span></span></div>
-    ${auto.map(autoRow).join('')}${groups.map(groupRow).join('')}${selfIds.map(selfRow).join('')}
-    ${(() => { const m1 = prof.diag.find(x => x.label.startsWith('第一款')); if (!m1 || selfIds.some(s => (dz[s.id].k || SELF_KINDS[0]).startsWith('第一款'))) return ''; const lead = m1.st === 'yes' ? '本會專科醫師得擔任第一款之確診' : m1.st === 'member' ? '本會會員得依其部定專科擔任第一款之確診' : '本會會員得否擔任第一款之確診，尚待確認'; return `<div class="dl-row hintrow"><span class="k">第一款　末期病人</span><span>${lead}；${isHospice() ? '確認後，請以下方「＋新增第一款之疾病」列出本會得擔任確診之疾病。' : '請以下方「＋新增第一款之疾病」列出本專科可能進展至末期之疾病。'}</span><span class="act"></span></div>`; })()}
-    <div class="dl-row add"><span class="k"></span><span><button class="linkbtn" type="button" data-addself="0">＋新增第一款之疾病</button></span><span class="act"></span></div></div>`;
+    <ol class="dzx">${exp.map(([h, t]) => `<li><b>${h}</b>${t}</li>`).join('')}</ol>
+    <div class="dl"><div class="dl-head"><span class="no">序號</span><span>對應臨床條件</span><span>疾病</span><span></span></div>
+    ${rows}${blank}
+    ${(() => { const m1 = prof.diag.find(x => x.label.startsWith('第一款')); if (!m1 || selfIds.some(s => (dz[s.id].k || SELF_KINDS[0]).startsWith('第一款'))) return ''; const lead = m1.st === 'yes' ? '本會專科醫師得擔任第一款之確診' : m1.st === 'member' ? '本會會員得依其部定專科擔任第一款之確診' : '本會會員得否擔任第一款之確診，尚待確認'; return `<div class="dl-row hintrow"><span class="no"></span><span class="k">${K1}</span><span>${lead}；${hosp ? '確認後，請以下方「＋新增第一款之疾病」列出本會得擔任確診之疾病。' : '請以下方「＋新增第一款之疾病」列出本專科可能進展至末期之疾病。'}</span><span class="act"></span></div>`; })()}
+    <div class="dl-row add"><span class="no"></span><span class="k"></span><span><button class="linkbtn" type="button" data-addself="0">＋新增第一款之疾病</button></span><span class="act"></span></div>
+    <div class="dl-foot" id="dz-count">${dzCountHTML()}</div></div>`;
 }
 function dzKeys() { return Array.from(document.querySelectorAll('textarea[data-k^="dz."]')).map(el => el.id.slice(2)); }
 function rerenderDz() {
@@ -1703,15 +1944,15 @@ async function dzWrite(upd) {
 function dzMerge(id, to, sel) {
   const dz = state.data.dz;
   if (dzHasContent(id) && !window.confirm('此項已有填寫內容；合併後此項之卡片暫不顯示（解散群組即恢復），確定嗎？')) { sel.value = (dz[id] || {}).m || ''; return; }
-  const upd = {};
+  const upd = {}; let fresh = '';
   if (to === '__new') {
-    const name = (window.prompt('新群組之名稱（例：神經肌肉疾病）', '') || '').trim();
-    if (!name) { sel.value = (dz[id] || {}).m || ''; return; }
+    // 新群組之名稱改於清單內填寫（1160102）
     const g = 'G' + (Math.max(0, ...Object.keys(dz).filter(x => /^G\d+$/.test(x)).map(x => +x.slice(1))) + 1);
-    dz[g] = { t: 'group', n: name }; upd['dz.' + g] = { t: 'group', n: name }; to = g;
+    dz[g] = { t: 'group', n: '' }; upd['dz.' + g] = { t: 'group', n: '' }; to = g; fresh = g;
   }
   dz[id] = dz[id] || {}; dz[id].m = to; upd[`dz.${id}.m`] = to;
   rerenderDz(); dzWrite(upd);
+  if (fresh) { const inp = $(`[data-k="dz.${fresh}.n"]`); if (inp) inp.focus(); }
 }
 function dzUngroup(g) {
   const dz = state.data.dz;
@@ -1734,7 +1975,7 @@ function dzDelSelf(s) {
 }
 function applyRemoteDz(nd) {
   const rdz = nd.dz || {}, ldz = state.data.dz;
-  const sig = o => JSON.stringify(Object.keys(o).filter(k => o[k] && (o[k].m || o[k].t)).sort().map(k => [k, o[k].m || '', o[k].t || '', o[k].k || '']));
+  const sig = o => JSON.stringify(Object.keys(o).filter(k => o[k] && (o[k].m || o[k].t)).sort().map(k => [k, o[k].m || '', o[k].t || '', o[k].k || '', /^S/.test(k) && (o[k].n || '').trim() ? 1 : 0]));
   const changed = sig(rdz) !== sig(ldz);
   Object.keys(rdz).forEach(id => {
     const loc = ldz[id] || (ldz[id] = {});
@@ -1754,13 +1995,13 @@ function applyRemoteDz(nd) {
 }
 // 進度：1-A、4-A～5-A；階段二各疾病卡之2-A、2-B（無疾病卡時為2-A、2-B）；階段三各疾病卡之3-A（轉介學會或無疾病卡時為3-A）
 // 台灣安寧緩和醫學學會：階段二不計；階段三另計3-B
-function progressItems() {
+function progressItems() { // 每筆：[階段, 已填, 格代碼]
   const { cards } = dzEntries(), ref = isRefSoc(), it = [];
-  it.push([1, isDone('1A')]);
-  if (!isHospice()) { if (cards.length) cards.forEach(e => { it.push([2, dzDone(e.id, 'a')], [2, dzDone(e.id, 'b')]); }); else it.push([2, isDone('2A')], [2, isDone('2B')]); }
-  if (ref || !cards.length) it.push([3, isDone('3A')]); else cards.forEach(e => it.push([3, dzDone(e.id, 'c')]));
-  if (isHospice()) it.push([2, isDone('2B')], [3, isDone('3B')]);
-  ['4A', '4B', '4C', '5A'].forEach(k => it.push([FILLS[k].stage, isDone(k)]));
+  it.push([1, isDone('1A'), '1A']);
+  if (!isHospice()) { if (cards.length) cards.forEach(e => { it.push([2, dzDone(e.id, 'a'), e.id + '_a'], [2, dzDone(e.id, 'b'), e.id + '_b']); }); else it.push([2, isDone('2A'), '2A'], [2, isDone('2B'), '2B']); }
+  if (ref || !cards.length) it.push([3, isDone('3A'), '3A']); else cards.forEach(e => it.push([3, dzDone(e.id, 'c'), e.id + '_c']));
+  if (isHospice()) it.push([2, isDone('2B'), '2B'], [3, isDone('3B'), '3B']);
+  ['4A', '4B', '4C', '5A'].forEach(k => it.push([FILLS[k].stage, isDone(k), k]));
   return it;
 }
 function drecHTML(id, f, label) {
@@ -1830,6 +2071,7 @@ const TILES = `<div class="tiles">
 function updateCount(k) { const c = $('#cnt-' + k); if (c) c.textContent = (($('#f-' + k) || {}).value || '').length + ' 字'; }
 function showFm(k) {
   const el = $('#fm-' + k); if (!el) return;
+  { const t0 = $('#f-' + k); if (t0 && t0.dataset.k) svShow(t0.dataset.k); if (/^K\d+$/.test(k)) casePrNote(k); }
   const m = state.data.fm[k];
   let t = m && m.at ? `最後由 ${m.by || '未具名'} 於 ${when(m.at)} 修改` : '', warn = remoteWaiting.has(k);
   { const au = state.mode === 'cloud' ? authorsOf(k) : []; if (t && au.length > 1) t += '｜撰寫者：' + au.join('、'); }
@@ -1876,16 +2118,14 @@ function fillHTML(k, prof) {
     <label class="hd" for="f-${k}"><span class="code">${codeOf(k)}</span><span class="q">${esc(label)}</span></label>
     ${note ? `<div class="hint">${esc(note)}</div>` : ''}${ref3}
     <div class="gq"><div class="gq-h">以下問題僅供參考，研發小組得自行決定是否採用：</div><ol>${(hosp2 ? GQ_2B_HOSP : k === '3B' ? GQ_3B : k === '3A' && !prof.diag.length ? GQ_3A_REF : GQ_SOLO[k] || GQ[k] || []).map(q => `<li>${esc(q)}</li>`).join('')}</ol></div>
-    <div class="first">第一句請寫成完整建議句（例：「本會建議……」），將自動列入手冊之「本會建議一覽」；其後為說明。</div>
-    ${F.stage === 2 || F.stage === 3 ? '<div class="first cite-h">本格之建議應有所依據：請按下方「插入引用」標示所依據之文獻、國內外臨床指引或評估量表；尚無文獻依據者，請插入「本會專家共識」。</div>' : ''}
-    <textarea id="f-${k}" data-k="f.${k}">${esc(v)}</textarea>
+    <textarea id="f-${k}" data-k="f.${k}" placeholder="本會建議……">${esc(v)}</textarea>
     <div class="cites" id="ct-${k}"></div>
-    <div class="ft"><button class="linkbtn citebtn" type="button" data-cite="${k}">插入引用</button><span class="fm" id="fm-${k}"></span>${cloud ? `<button class="linkbtn" type="button" data-hist="${k}">歷史版本</button><button class="linkbtn" type="button" data-au="${k}">顯示作者</button>` : ''}<span class="count" id="cnt-${k}">${v.length} 字</span></div>
+    <div class="ft"><button class="linkbtn citebtn" type="button" data-cite="${k}">插入引用</button><span class="fm" id="fm-${k}"></span>${cloud ? `<button class="linkbtn" type="button" data-hist="${k}">歷史版本</button><button class="linkbtn" type="button" data-au="${k}">顯示作者</button>` : ''}<span class="count" id="cnt-${k}">${v.length} 字</span><button class="svbtn" type="button" data-sv="${k}" hidden></button></div>
     ${cloud ? `<div class="hist" id="hist-${k}" hidden></div><div class="au" id="au-${k}" hidden></div>` : ''}
     ${cm}
   </div>`;
 }
-const CASE_HINT = '本欄列入手冊。請依序寫出：<b>①</b> 案例經過與病程發展　<b>②</b> 關鍵決策點及所屬階段　<b>③</b> 依本指引之處理';
+const CASE_HINT = '本欄列入手冊。請依序寫出：<span class="chint"><span><b>①</b> 案例經過與病程發展</span><span><b>②</b> 關鍵決策點及所屬階段</span><span><b>③</b> 依本指引之處理</span></span>';
 function sel(k, f, label, opts) {
   const v = (state.data.x[k] || {})[f] || '';
   return `<label class="lf-i"><span>${label}</span><select data-k="x.${k}.${f}"><option value="">（請選擇）</option>${opts.map(o => `<option${o === v ? ' selected' : ''}>${esc(o)}</option>`).join('')}</select></label>`;
@@ -1899,10 +2139,10 @@ function caseHTML(k, i) {
     <div class="hint">${CASE_HINT}</div>
     <textarea id="f-${k}" data-k="x.${k}.b" aria-label="${n}內容">${esc(c.b)}</textarea>
     <div class="stg"><span>本案例涉及之階段：</span>${[1, 2, 3, 4, 5].map(n => `<label><input type="checkbox" data-k="x.${k}.st" data-stage="${n}"${(c.st || '').includes(String(n)) ? ' checked' : ''}>${ZH[n - 1]}</label>`).join('')}<small>（手冊各階段末註記「參見案例」）</small></div>
-    <label class="deid"><input type="checkbox" data-k="x.${k}.d"${c.d === 'y' ? ' checked' : ''}>本案例已去識別化（未勾選者不列入手冊）</label>
+    <label class="deid"><input type="checkbox" data-k="x.${k}.d"${c.d === 'y' ? ' checked' : ''}>本案例已去識別化（未勾選者不列入手冊）</label><span class="prn" id="prn-${k}"></span>
     <div class="res"><span>本案套用本指引：</span>${radio('ok', '可順利處理')}${radio('hard', '仍有困難')}<small>（本項與下方回饋供修訂指引之用，不列入手冊）</small></div>
     <div class="fb"><label for="fb-${k}">對本指引之回饋（不列入手冊）：如有困境，卡在哪裡、為什麼；依本指引處理與過去作法有何不同；本案例顯示指引不足或需細化之處</label><textarea id="fb-${k}" data-k="x.${k}.fb">${esc(c.fb)}</textarea></div>
-    <div class="ft"><span class="fm" id="fm-${k}"></span>${cloud ? `<button class="linkbtn" type="button" data-hist="${k}">歷史版本</button><button class="linkbtn" type="button" data-au="${k}">顯示作者</button>` : ''}<span class="count" id="cnt-${k}">${(c.b || '').length} 字</span></div>
+    <div class="ft"><span class="fm" id="fm-${k}"></span>${cloud ? `<button class="linkbtn" type="button" data-hist="${k}">歷史版本</button><button class="linkbtn" type="button" data-au="${k}">顯示作者</button>` : ''}<span class="count" id="cnt-${k}">${(c.b || '').length} 字</span><button class="svbtn" type="button" data-sv="${k}" hidden></button></div>
     ${cloud ? `<div class="hist" id="hist-${k}" hidden></div><div class="au" id="au-${k}" hidden></div>` : ''}
     ${cm}
   </div>`;
@@ -1963,7 +2203,7 @@ function renderCites(key) {
   const h = ns.length ? `<span class="h">本格引用</span>` + ns.map(n => refText(n) ? `<div>〔${n}〕${esc(refText(n))}</div>` : `<div class="bad">〔${n}〕參考文獻第 ${n} 筆尚無內容：請至「參考文獻」補上，或修正本格之編號</div>`).join('') : '';
   if (box._h !== h) { box.innerHTML = h; box._h = h; }
 }
-function renderAllCites() { document.querySelectorAll('#main .cites[id^="ct-"]').forEach(b => renderCites(b.id.slice(3))); }
+function renderAllCites() { document.querySelectorAll('#main .cites[id^="ct-"]').forEach(b => renderCites(b.id.slice(3))); renderRefCounts(); }
 // 新增文獻時優先使用「空白且內文未引用」之位置，否則接在最後
 const REF_DIRTY = new Set(); // 本機已修改、尚未同步之文獻序位（0 起算）
 function refFreeSlot(arr) {
@@ -1995,6 +2235,7 @@ async function addRef(text) {
 }
 // 文獻之雲端寫入：讀取雲端最新清單，只覆寫本機改過之序位，避免多人同時編輯時互相蓋掉
 async function pushRefs(t) {
+  svSet('refs', 'saving');
   try {
     const { fs, db } = await fb(), ref = fs.doc(db, 'drafts', state.token);
     let arr = [];
@@ -2004,12 +2245,14 @@ async function pushRefs(t) {
     });
     REF_DIRTY.forEach(i => { if (arr[i] === (state.data.refs[i] || '')) REF_DIRTY.delete(i); });
     if (pending.get('refs') === t) pending.delete('refs');
+    svSet('refs', pending.has('refs') ? 'dirty' : 'saved');
     const m = refMerge(arr);
     if (JSON.stringify(m) !== JSON.stringify(state.data.refs)) { state.data.refs = m; if (!refFocused()) renderRefs(); }
     renderAllCites();
     setStatus('已同步至雲端 ' + hhmm());
   } catch (e) {
     setStatus('儲存失敗：' + errText(e) + '。內容仍在畫面上，請稍後再試或匯出草稿檔');
+    svSet('refs', 'fail', '儲存失敗：' + errText(e) + '。內容仍在畫面上，請按「重新儲存」或匯出草稿檔');
   }
 }
 let CITE_T = null; // 插入位置：{ key, at }
@@ -2064,7 +2307,7 @@ async function onCitePop(e) {
 }
 function renderRefs() {
   const box = $('#refs-list'); if (!box) return;
-  box.innerHTML = state.data.refs.map((r, i) => `<div class="r"><span>${i + 1}.</span><input type="text" id="ref-${i}" data-k="refs.${i}" value="${esc(r)}" aria-label="文獻 ${i + 1}"></div>`).join('');
+  box.innerHTML = state.data.refs.map((r, i) => `<div class="r"><span>${i + 1}.</span><input type="text" id="ref-${i}" data-k="refs.${i}" value="${esc(r)}" aria-label="文獻 ${i + 1}"><small id="rc-${i}"></small></div>`).join('');
   renderAllCites();
 }
 function setToolbar() {
@@ -2137,7 +2380,7 @@ function renderLanding() {
       <div>
       <h1>病主緩和臨床指引<wbr>研發平台</h1>
       <div class="rule"></div>
-      <p>本指引依病程分為五個階段：一、病情與ACP、AD之告知；二、積極治療與及早共同照護；三、臨床條件確診與照會確認；四、意願確認與治療決策；五、執行、緩和醫療與善終照護。各學會研發小組依本專科疾病逐階段撰寫建議，完成後即可預覽並列印成手冊。</p>
+      <p>本模板依病程分為五個階段：一、病情與ACP、AD之告知；二、積極治療與及早共同照護；三、臨床條件確診與照會確認；四、意願確認與治療決策；五、執行、緩和醫療與善終照護。各學會研發小組依本專科疾病逐階段撰寫建議，完成後即可預覽並列印成手冊。</p>
       <p class="basis">法規基準：病人自主權利法（115年12月22日立法院三讀通過之修正條文）、同法施行細則（107年10月3日訂定發布）、第五款公告疾病（110年4月13日修正公告）。<br>本平台共通基準已依三讀通過之修正條文更新。修正條文尚待總統公布施行，施行前仍適用現行規定；正式公布施行後，將依公布之條文及主管機關修正之施行細則繼續更新。</p>
       </div>
       ${heroFigSVG()}
@@ -2194,10 +2437,11 @@ function openLocal(id) {
 function renderEditor() {
   const soc = socOf(state.socId), prof = profile(soc), d = state.data;
   const cloud = state.mode === 'cloud';
+  SV.clear();
   setToolbar();
   $('#landing').innerHTML = '';
   $('#nav').innerHTML = [`<a href="#sec-guide"><span class="dot"></span>本模板之使用</a>`, `<a href="#sec-basic"><span class="dot"></span>本會資料與角色</a>`, `<div class="sep"></div>`]
-    .concat(STAGES.map(s => `<a href="#sec-s${s.n}"><span class="dot" data-stage="${s.n}"></span>階段${ZH[s.n - 1]}　${esc(s.name)}</a>`))
+    .concat(STAGES.map(s => `<a href="#sec-s${s.n}"><span class="dot" data-stage="${s.n}"></span>階段${ZH[s.n - 1]}　${esc(s.name)}<small class="nv" data-nv="${s.n}"></small></a>`))
     .concat([`<div class="sep"></div>`, `<a href="#sec-common"><span class="dot"></span>各階段通用</a>`, `<a href="#sec-cases"><span class="dot" id="dot-cases"></span>案例</a>`, `<a href="#sec-refs"><span class="dot"></span>參考文獻</a>`, ...(state.socId === 'hospice' ? [`<div class="sep"></div>`, `<a href="#sec-hc"><span class="dot"></span>安寧緩和學會共通建議</a>`] : [])]).join('');
 
   const who = cloud && !state.admin ? `<div class="whobar"><label for="in-name">您的姓名（標示於您修改之格）</label><input type="text" id="in-name" value="${esc(lsGet(KEY + 'name') || '')}" placeholder="例：王○○醫師"><button class="btn sm" type="button" id="btn-leave">離開此學會</button></div>` : '';
@@ -2209,11 +2453,12 @@ function renderEditor() {
   const base = (inner, items) => {
     const n = k => items.filter(x => x[1] === k).length, total = n(LAW) + n(INT) + n(TABLE) + n(REC);
     const parts = [[LAW, '法定要求'], [INT, '法律解釋'], [REC, '倫理與臨床建議']].map(([k, l]) => { const c = n(k) + (k === INT ? n(TABLE) : 0); return c ? l + ' ' + c : ''; }).filter(Boolean).join('、');
-    return `<details class="base"><summary>共通基準<span class="bsum">共 ${total} 條：${parts}</span></summary><div class="in">${inner}</div></details>`;
+    return `<div class="readblk"><div class="blk-h"><b>先讀</b>共通基準<small>共 ${total} 條：${parts}｜各學會共用，不需填寫，點開即可閱讀</small></div>${inner}</div>`;
   };
 
   const guide = `<section class="chapter" id="sec-guide">
     <h2>本模板之使用</h2>
+    <p class="lead">本模板為病主緩和臨床指引之共通模板，協助各專科醫學會訂定適合各學會之特定專科病主緩和臨床指引，使病人自主與緩和療護整合於臨床疾病之過程，並使病人於疾病與善終全程，自主、尊嚴與全人照護得以落實。</p>
     <p class="lead">本網頁供研發小組擬訂「${esc(soc.name)}病主緩和臨床指引」。逐階段往下填寫，完成後於「手冊預覽」檢視成品，並以「列印／存成 PDF」產出手冊。本頁說明不會出現在手冊中。</p>
     ${who}${adminBar}${lockBar}${localBar}
     ${isHospice() ? '<p class="notice">本會頁面另有「安寧緩和學會共通建議」一章（位於「參考文獻」之後）：撰寫各款疾病於醫療過程中照會與緩和醫療處置之建議，經審定後列入各學會指引之共通基準，供各學會共用；本章不印入本會手冊。</p>' : ''}
@@ -2225,9 +2470,9 @@ function renderEditor() {
     <p class="subt">${esc(soc.name)}</p>
     <p class="lead">部定專科範圍：${esc(soc.base)}</p>
     <div class="basic-grid">
-      <div class="field"><label for="m-team">研發小組（召集人與成員）</label><textarea id="m-team" data-k="meta.team">${esc(d.meta.team)}</textarea></div>
-      <div class="field"><label for="m-version">版本與日期</label><input type="text" id="m-version" data-k="meta.version" value="${esc(d.meta.version)}"></div>
-      <div class="field"><label for="m-approval">核定會議與日期（本會核定後填寫，例如：第○屆第○次理監事會議，民國○年○月○日）</label><input type="text" id="m-approval" data-k="meta.approval" value="${esc(d.meta.approval || '')}"></div>
+      <div class="field"><label for="m-team">研發小組（召集人與成員）<span class="wf">可稍後填</span></label><textarea id="m-team" data-k="meta.team">${esc(d.meta.team)}</textarea></div>
+      <div class="field"><label for="m-version">版本與日期<span class="wf">可稍後填</span></label><input type="text" id="m-version" data-k="meta.version" value="${esc(d.meta.version)}" placeholder="例：第一版　民國116年3月1日"></div>
+      <div class="field"><label for="m-approval">核定會議與日期<span class="wf">核定後填</span></label><input type="text" id="m-approval" data-k="meta.approval" value="${esc(d.meta.approval || '')}" placeholder="例：第○屆第○次理監事會議，民國○年○月○日"></div>
     </div>
     <hr>
     <h3>本會於階段三可擔任確診之款別與疾病</h3>
@@ -2243,15 +2488,16 @@ function renderEditor() {
     <p class="lead">${esc(s.pos)}</p>
     <hr>
     <div class="flow">${s.steps.split('→').map(x => `<span>${esc(x.trim())}</span>`).join('<i>→</i>')}</div>
-    ${base(groupsHTML(s.groups, true) + hcBlockHTML(s.n, true) + s.refs.map(r => `<p class="refline">${esc(r)}</p>`).join(''), s.groups.map(g => g.items).flat().concat(hcItems(s.n)))}
-    ${s.n === 2 || s.n === 3 ? `<div id="dz-s${s.n}">${dzStageHTML(s.n, prof)}</div>` : s.fills.map(k => fillHTML(k, prof)).join('')}
+    ${base(baseRows(s.groups, s.n) + s.refs.map(r => `<p class="refline">${esc(r)}</p>`).join(''), s.groups.map(g => g.items).flat().concat(hcItems(s.n)))}
+    <div class="fillblk"><div class="blk-h"><b>再填</b>本專科內容<small id="blk-n${s.n}"></small></div>${HOWTO(s.n)}
+    ${s.n === 2 || s.n === 3 ? `<div id="dz-s${s.n}">${dzStageHTML(s.n, prof)}</div>` : s.fills.map(k => fillHTML(k, prof)).join('')}</div>
   </section>`).join('');
 
   const common = `<section class="chapter" id="sec-common">
     <h2>各階段通用</h2>
     <p class="subt">${esc(COMMON.sub)}</p>
     <p class="lead">${esc(COMMON.pos)}</p>
-    ${base(`<ul>${COMMON.items.map(([t, k, sx]) => `<li>${esc(t)}${tag(k, sx)}</li>`).join('')}</ul>${COMMON.refs.map(r => `<p class="refline">${esc(r)}</p>`).join('')}`, COMMON.items)}
+    ${base(bgRow('共通基準條文', bgN(COMMON.items) + ' 條', `<ul>${COMMON.items.map(([t, k, sx]) => `<li>${esc(t)}${tag(k, sx)}</li>`).join('')}</ul>`) + COMMON.refs.map(r => `<p class="refline">${esc(r)}</p>`).join(''), COMMON.items)}
   </section>`;
 
   const cases = `<section class="chapter" id="sec-cases">
@@ -2266,8 +2512,8 @@ function renderEditor() {
     <h2>參考文獻</h2>
     <p class="lead">本會建議所依據之文獻、國內外臨床指引或評估量表，請逐筆登錄於下方，採Vancouver格式。各填寫格以「插入引用」標示〔編號〕；手冊依內文首次出現之順序重新編號，未於內文引用之文獻列於最後。</p>
     <p class="hint" style="margin:0 0 14px">〔編號〕即下方之序號，不會因刪改而變動。不再使用之文獻，清空該筆內容即可；手冊會自動略過空白者。</p>
-    <div class="fill"><div class="hd"><span class="q">本會參考文獻</span></div><div class="refs-list" id="refs-list"></div>
-    <div class="refs-act"><button class="btn sm" type="button" id="btn-addref">新增一筆</button></div></div>
+    <div class="fill"><div class="hd"><span class="q">本會參考文獻</span></div><p class="refex">期刊文章之寫法：作者. 篇名. 期刊縮寫. 年份;卷(期):頁碼.</p><div class="refs-list" id="refs-list"></div>
+    <div class="refs-act"><button class="btn sm" type="button" id="btn-addref">新增一筆</button><button class="svbtn" type="button" id="sv-refs" data-sv="refs" hidden></button></div></div>
   </section>`;
 
   $('#main').innerHTML = guide + basic + stages + common + cases + refs + hcChapterHTML(); // 共通建議章不印入本會手冊，置於最後（1151012）
@@ -2340,6 +2586,12 @@ function updateProgress() {
   $('#st-bar').style.width = (done / it.length * 100) + '%';
   renderAllCites();
   STAGES.forEach(s => { const dot = document.querySelector(`.dot[data-stage="${s.n}"]`); if (dot) dot.classList.toggle('done', it.filter(x => x[0] === s.n).every(x => x[1])); });
+  STAGES.forEach(s => {
+    const si = it.filter(x => x[0] === s.n), sd = si.filter(x => x[1]).length;
+    const nv = document.querySelector(`.nv[data-nv="${s.n}"]`); if (nv) { nv.textContent = si.length ? `${sd}／${si.length}` : ''; nv.classList.toggle('full', si.length > 0 && sd === si.length); }
+    const bn = $('#blk-n' + s.n); if (bn) bn.textContent = si.length ? `本階段 ${si.length} 格，已填 ${sd} 格` : '';
+  });
+  nextBtnState();
 }
 function onInput(e) {
   const el = e.target;
@@ -2356,14 +2608,16 @@ function onInput(e) {
   const m = k.match(/^f\.(\w+)$/) || k.match(/^x\.(K\d+)\.b$/) || (mh ? [k, 'hc_' + mh[1] + '_' + mh[2]] : md ? [k, md[1] + '_' + md[2]] : null);
   if (m) updateCount(m[1]);
   dzRefreshBadge(el);
-  if (/^dz\.\w+\.[nk]$/.test(k)) { clearTimeout(window._dzT); window._dzT = setTimeout(() => { const s2 = $('#dz-s2'), s3 = $('#dz-s3'), pr = profile(socOf(state.socId)); if (s2) { s2.innerHTML = dzStageHTML(2, pr); s3.innerHTML = dzStageHTML(3, pr); dzKeys().concat(['2A', '2B', '3A', '3B']).forEach(x => { showFm(x); renderComment(x); }); updateProgress(); fbDecorate(); } }, 600); }
+  if (/^dz\.\w+\.[nk]$/.test(k)) { clearTimeout(window._dzT); window._dzT = setTimeout(() => { const s2 = $('#dz-s2'), s3 = $('#dz-s3'), pr = profile(socOf(state.socId)); if (s2) { s2.innerHTML = dzStageHTML(2, pr); s3.innerHTML = dzStageHTML(3, pr); dzKeys().concat(['2A', '2B', '3A', '3B']).forEach(x => { showFm(x); renderComment(x); }); updateProgress(); fbDecorate(); const dc = $('#dz-count'); if (dc) dc.innerHTML = dzCountHTML(); } }, 600); }
   if (/^x\.K\d+\.t$/.test(k)) updateWhere();
   updateProgress();
   if (state.mode === 'cloud') {
     if (myLock && lockCell(el) === myLock && Date.now() - myLockAt > 60000 && !lockOf(k)) setLock(myLock);
     if (k.startsWith('refs.')) { REF_DIRTY.add(+k.split('.')[1]); queueCloud('refs', null); }
     else queueCloud(k, val);
-  } else saveLocal();
+    svSet(k.startsWith('refs.') ? 'refs' : k, 'dirty');
+  } else { saveLocal(); svSet(k.startsWith('refs.') ? 'refs' : k, 'dirty'); }
+  if (/^x\.K\d+\./.test(k)) casePrNote(k.split('.')[1]);
   if (/^x\.K\d+\./.test(k)) { const kk = k.split('.')[1], del = $(`[data-delcase="${kk}"]`); if (!!del !== caseBlank(kk)) { const a = document.activeElement; renderCases(); if (a && a.id && $('#' + a.id)) $('#' + a.id).focus(); } }
 }
 function onBlur(e) {
@@ -2498,7 +2752,7 @@ function setView(v) {
   showPane(v === 'book' ? 'book' : state.mode ? 'editor' : 'landing');
   if (v === 'book') renderHandbook();
   window.scrollTo(0, 0);
-  updateWhere();
+  updateWhere(); nextBtnState();
 }
 function exportDraft() {
   if (!state.data) return;
@@ -2625,7 +2879,7 @@ function fbDecorate() {
     const sid = sec.id, sl = SEC_LABEL(sid), h2 = sec.querySelector(':scope > h2');
     add(h2, 'ch-' + sid, sl + '（整章，含說明與步驟）', '');
     const sm = sid.match(/^sec-s(\d)$/), pre = sm ? 's' + sm[1] : sid === 'sec-common' ? 'common' : '';
-    if (pre) sec.querySelectorAll('details.base > .in').forEach(inn => {
+    if (pre) sec.querySelectorAll('.readblk').forEach(inn => {
       let gi = 0, gh = '', ii = 0;
       Array.from(inn.querySelectorAll('.gh, li, .tcap')).forEach(el => {
         if (el.classList.contains('gh')) { gi++; ii = 0; gh = txt(el); add(el, `${pre}-g${gi}`, `${sl} › 共通基準 › ${gh}`, ''); }
@@ -2810,6 +3064,7 @@ function init() {
   main.addEventListener('click', e => {
     const t = e.target.closest('button'); if (!t) return;
     if (t.dataset.fb) { e.preventDefault(); fbOpen(t.dataset.fb); return; }
+    if (t.dataset.sv) { svClick(t.dataset.sv); return; }
     if (t.dataset.cite) { e.preventDefault(); const pop = $('#citepop'); if (pop && !pop.hidden && pop._btn === t) closeCitePop(true); else openCitePop(t); return; }
     if (t.id === 'btn-addref') {
       state.data.refs.push(''); renderRefs();
@@ -2849,7 +3104,14 @@ function init() {
   $('#btn-export').addEventListener('click', exportDraft);
   $('#btn-import').addEventListener('click', () => $('#file-import').click());
   $('#file-import').addEventListener('change', e => { if (e.target.files[0]) importDraft(e.target.files[0]); e.target.value = ''; });
-  $('#btn-print').addEventListener('click', () => { if (!state.data) return; renderHandbook(); setView('book'); setTimeout(() => window.print(), 100); });
+  $('#btn-print').addEventListener('click', openPrintCheck);
+  $('#btn-next').addEventListener('click', nextEmpty);
+  document.addEventListener('mousedown', e => { const p = $('#nmpop'); if (p && !p.contains(e.target)) closeNamePop(); });
+  main.addEventListener('focusin', e => { const t = e.target; if (t && t.tagName === 'TEXTAREA' && t.id && t.id.startsWith('f-')) lastFocusId = t.id; });
+  // 群組名稱一改，各列「併入」選單之名稱同步
+  main.addEventListener('input', e => { const m = e.target.dataset && (e.target.dataset.k || '').match(/^dz\.(G\d+)\.n$/); if (m) document.querySelectorAll(`#dz-list option[value="${m[1]}"]`).forEach(o => { o.textContent = '併入：' + (e.target.value.trim() || '未命名群組'); }); });
+  // 疾病清單之名稱改過後，離開清單即重排清單（序號、是否產生卡片）
+  main.addEventListener('focusout', e => { const t = e.target; if (!(t && t.matches && t.matches('#dz-list input[data-k^="dz."]'))) return; setTimeout(() => { const a = document.activeElement, L = $('#dz-list'); if (!L || !state.data || (a && a.closest && a.closest('#dz-list'))) return; L.innerHTML = dzListHTML(profile(socOf(state.socId))); applyReadOnly(); fbDecorate(); }, 750); });
   window.addEventListener('beforeprint', () => { if (state.data) renderHandbook(); });
 
   window.addEventListener('hashchange', () => {
